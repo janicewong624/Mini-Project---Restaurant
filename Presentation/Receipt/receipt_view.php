@@ -21,6 +21,10 @@ if ($data === null) {
 $h      = $data['header'];
 $type   = $data['type'];
 $voided = $h['paymentStatus'] === 'Cancelled';
+$nett    = (float)$h['paymentAmount'];
+$service = (float)($h['serviceCharge'] ?? 0);
+$sst     = (float)($h['sst'] ?? 0);
+$gross   = $nett - $service - $sst;
 
 $pageTitle = 'Receipt';
 $bodyClass = 'feedback-page payment-page receipt-page';
@@ -47,9 +51,10 @@ include __DIR__ . '/../includes/header.php';
     <p>Order ID   : <?= $e($h['orderID']) ?> (<?= $e($h['orderType']) ?>)</p>
     <p>Date       : <?= date('d/m/Y H:i', strtotime($h['paymentDate'])) ?></p>
     <p>Customer   : <?= $e($h['customerName']) ?></p>
-    <p>Table      : <?= $e($h['tableNumber']) ?></p>
+    <p>Table      : <?= $e($h['tableNumber'] ?? '-') ?></p>
     <hr>
     <table>
+        <tr><th style="text-align:left">Item</th><th>Qty</th><th class="r">Amount</th></tr>
         <?php foreach ($data['items'] as $it): ?>
         <tr>
             <td><?= $e($it['foodName']) ?></td>
@@ -59,7 +64,10 @@ include __DIR__ . '/../includes/header.php';
         <?php endforeach; ?>
     </table>
     <hr>
-    <p class="total">TOTAL <span>RM <?= number_format((float)$h['paymentAmount'], 2) ?></span></p>
+    <p>Subtotal : RM <?= number_format($gross, 2) ?></p>
+    <p>Service Charge (10%) : RM <?= number_format($service, 2) ?></p>
+    <p>SST (6%) : RM <?= number_format($sst, 2) ?></p>
+    <p class="total">TOTAL <span>RM <?= number_format($nett, 2) ?></span></p>
     <p>Payment Method : <?= $e($h['paymentMethod']) ?><?= !empty($h['onlineType']) ? ' (' . $e($h['onlineType']) . ')' : '' ?></p>
     <p>Status         : <?= $voided ? 'CANCELLED' : 'PAID' ?></p>
     <hr>

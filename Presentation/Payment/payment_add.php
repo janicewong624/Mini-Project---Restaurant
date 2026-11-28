@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../business/PaymentService.php';
 $service    = new PaymentService();
 $orders     = $service->getPayableOrders();
 $errors     = [];
-$orderID    = $_GET['order'] ?? '';
+$orderID    = $_GET['orderID'] ?? '';
 $method     = '';
 $onlineType = '';
 
@@ -24,12 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors = $result['errors'];
 }
 
-$pageTitle = 'Add Payment';
+$pageTitle = 'Take Payment';
 $bodyClass = 'feedback-page payment-page';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<h1 class="page-title">Add Payment</h1>
+<h1 class="page-title">Take Payment</h1>
 <p class="page-sub">Confirm payment received at the counter.</p>
 
 <div class="panel">
@@ -43,7 +43,7 @@ include __DIR__ . '/../includes/header.php';
             <select id="orderID" name="orderID" class="form-control">
                 <option value="">-- Select order --</option>
                 <?php foreach ($orders as $o): ?>
-                    <option value="<?= $e($o['orderID']) ?>" data-amount="<?= number_format((float)$o['totalAmount'], 2) ?>"
+                    <option value="<?= $e($o['orderID']) ?>" data-amount="<?= number_format((float)$o['totalAmount'], 2, '.', '') ?>"
                         <?= $orderID === $o['orderID'] ? 'selected' : '' ?>>
                         <?= $e($o['orderID']) ?> · <?= $o['tableNumber'] !== null ? 'Table ' . $e($o['tableNumber']) : 'Takeaway' ?> · <?= $e($o['name']) ?>
                     </option>
@@ -52,8 +52,13 @@ include __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="form-group">
-            <label class="field">Amount to pay</label>
-            <div id="amountBox" class="form-control" style="font-weight:700;">RM 0.00</div>
+            <label class="field">Payment Summary</label>
+            <div class="form-control" style="line-height:1.8;">
+                Subtotal: RM <span id="gGross">0.00</span><br>
+                Service Charge (10%): RM <span id="gSvc">0.00</span><br>
+                SST (6%): RM <span id="gSst">0.00</span><br>
+                <strong>Total: RM <span id="gNett">0.00</span></strong>
+            </div>
         </div>
 
         <div class="form-group">
@@ -77,15 +82,20 @@ include __DIR__ . '/../includes/header.php';
         </div>
 
         <button type="submit" class="btn btn-gold btn-sm">Confirm Payment</button>
-        <a href="<?= isset($_GET['order']) ? '../Order/order_list.php' : 'payment_list.php' ?>" class="btn btn-secondary btn-sm">Back</a>
+        <a href="payment_list.php" class="btn btn-secondary btn-sm">Back</a>
     </form>
 </div>
 
 <script>
-const sel = document.getElementById('orderID'), box = document.getElementById('amountBox');
+const sel = document.getElementById('orderID');
 function showAmount() {
-    const opt = sel.options[sel.selectedIndex];
-    box.textContent = 'RM ' + (opt.dataset.amount || '0.00');
+    const g = parseFloat(sel.options[sel.selectedIndex].dataset.amount) || 0;
+    const s = Math.round(g * 0.10 * 100) / 100;
+    const t = Math.round((g + s) * 0.06 * 100) / 100;
+    document.getElementById('gGross').textContent = g.toFixed(2);
+    document.getElementById('gSvc').textContent   = s.toFixed(2);
+    document.getElementById('gSst').textContent   = t.toFixed(2);
+    document.getElementById('gNett').textContent  = (g + s + t).toFixed(2);
 }
 sel.addEventListener('change', showAmount); showAmount();
 

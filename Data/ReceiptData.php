@@ -30,7 +30,7 @@ class ReceiptData {
     /** 收據表頭：付款 + 訂單 + 顧客 + 桌號（外帶訂單沒有桌號，所以用 LEFT JOIN） */
     public function getHeader(string $paymentID): ?array {
         $stmt = $this->pdo->prepare(
-            "SELECT p.paymentID, p.paymentAmount, p.paymentMethod, p.onlineType, p.paymentDate, p.paymentStatus,
+            "SELECT p.paymentID, p.paymentAmount, p.paymentMethod, p.onlineType, p.paymentDate, p.paymentStatus,p.serviceCharge, p.sst,
                     o.orderID, o.orderType, u.full_name AS customerName, u.email AS customerEmail, t.tableNumber
              FROM payment p
              JOIN orders o ON p.orderID = o.orderID

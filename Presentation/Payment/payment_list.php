@@ -20,13 +20,13 @@ include __DIR__ . '/../includes/header.php';
 
 <?php if ($flash): ?><div class="alert alert-success"><?= $e($flash) ?></div><?php endif; ?>
 
-<p style="margin-bottom:14px;"><a href="payment_add.php" class="btn btn-gold btn-sm">+ Add Payment</a></p>
+<p style="margin-bottom:14px;"><a href="payment_add.php" class="btn btn-gold btn-sm">+ Take Payment</a></p>
 
 <table class="table-clean">
     <thead>
         <tr>
-            <th>ID</th><th>Order</th><th>Customer</th><th>Amount</th>
-            <th>Method</th><th>Status</th><th>Date</th><th>Action</th>
+            <th>Date &amp; Time</th><th>ID</th><th>Order ID</th><th>Customer</th>
+            <th>Payment Method</th><th>Status</th><th>Amount (Nett)</th><th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -35,13 +35,13 @@ include __DIR__ . '/../includes/header.php';
     <?php endif; ?>
     <?php foreach ($payments as $p): ?>
         <tr>
+            <td><?= $p['paymentDate'] ? date('d/m/Y H:i', strtotime($p['paymentDate'])) : '-' ?></td>
             <td><?= $e($p['paymentID']) ?></td>
             <td><?= $e($p['orderID']) ?></td>
             <td><?= $e($p['name']) ?></td>
-            <td>RM <?= number_format((float)$p['paymentAmount'], 2) ?></td>
             <td><?= $e($p['paymentMethod'] ?? '-') ?><?= !empty($p['onlineType']) ? ' (' . $e($p['onlineType']) . ')' : '' ?></td>
             <td><span class="badge badge-<?= strtolower($e($p['paymentStatus'])) ?>"><?= $e($p['paymentStatus']) ?></span></td>
-            <td><?= $p['paymentDate'] ? date('d/m/Y H:i', strtotime($p['paymentDate'])) : '-' ?></td>
+            <td>RM <?= number_format((float)$p['paymentAmount'], 2) ?></td>
             <td class="actions">
                 <?php if ($p['paymentStatus'] === 'Completed'): ?>
                     <a class="link-edit" href="../Receipt/receipt_view.php?id=<?= urlencode($p['paymentID']) ?>">Receipt</a>
@@ -55,5 +55,6 @@ include __DIR__ . '/../includes/header.php';
     <?php endforeach; ?>
     </tbody>
 </table>
+<p class="tax-note">ALL PRICES ARE IN RINGGIT MALAYSIA AND ARE SUBJECT TO 10% SERVICE CHARGE AND 6% SST.</p>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

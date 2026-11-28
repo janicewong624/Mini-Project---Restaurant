@@ -18,7 +18,7 @@ class PaymentData {
              FROM payment p
              JOIN orders o ON p.orderID = o.orderID
              JOIN users u ON o.userID = u.id
-             ORDER BY p.paymentID DESC"
+             ORDER BY p.paymentDate DESC, p.paymentID DESC"
         )->fetchAll();
     }
 
@@ -62,22 +62,23 @@ class PaymentData {
         )->fetchAll();
     }
 
-    public function insert(string $orderID, float $amount, string $method, ?string $onlineType, string $status): string {
+    public function insert(string $orderID, float $amount, float $service, float $sst, string $method, ?string $onlineType, string $status): string {
         $id = Database::generateID($this->pdo, 'payment', 'paymentID', 'P', 4);
         $stmt = $this->pdo->prepare(
-            "INSERT INTO payment (paymentID, orderID, paymentAmount, paymentMethod, onlineType, paymentDate, paymentStatus)
-             VALUES (?, ?, ?, ?, ?, NOW(), ?)"
+            "INSERT INTO payment (paymentID, orderID, paymentAmount, serviceCharge, sst, paymentMethod, onlineType, paymentDate, paymentStatus)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?)"
         );
-        $stmt->execute([$id, $orderID, $amount, $method, $onlineType, $status]);
+        $stmt->execute([$id, $orderID, $amount, $service, $sst, $method, $onlineType, $status]);
         return $id;
     }
 
-    public function completePending(string $paymentID, float $amount, string $method, ?string $onlineType): void {
+    public function completePending(string $paymentID, float $amount, float $service, float $sst, string $method, ?string $onlineType): void {
         $stmt = $this->pdo->prepare(
-            "UPDATE payment SET paymentAmount = ?, paymentMethod = ?, onlineType = ?, paymentDate = NOW(), paymentStatus = 'Completed'
+            "UPDATE payment SET paymentAmount = ?, serviceCharge = ?, sst = ?, paymentMethod = ?, onlineType = ?,
+                    paymentDate = NOW(), paymentStatus = 'Completed'
              WHERE paymentID = ?"
         );
-        $stmt->execute([$amount, $method, $onlineType, $paymentID]);
+        $stmt->execute([$amount, $service, $sst, $method, $onlineType, $paymentID]);
     }
 
     public function updateMethod(string $id, string $method, ?string $onlineType): void {

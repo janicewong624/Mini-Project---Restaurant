@@ -45,9 +45,14 @@ class ReceiptService {
 
         $restaurantName = 'DineNest Restaurant';   // 與 header.php 的 $restaurantName 保持一致
 
-        $method = $h['paymentMethod'] . (!empty($h['onlineType']) ? ' (' . $h['onlineType'] . ')' : '');
+        $method  = $h['paymentMethod'] . (!empty($h['onlineType']) ? ' (' . $h['onlineType'] . ')' : '');
+        $total   = (float)$h['paymentAmount'];
+        $service = (float)($h['serviceCharge'] ?? 0);
+        $sst     = (float)($h['sst'] ?? 0);
+        $sub     = $total - $service - $sst;
+        $table   = $h['tableNumber'] ?? '-';
 
-        $rows = '';
+        $rows = '<tr><th align="left">Item</th><th>Qty</th><th align="right">Amount</th></tr>';
         foreach ($data['items'] as $it) {
             $rows .= '<tr><td>' . htmlspecialchars($it['foodName']) . '</td>'
                    . '<td align="center">x' . (int)$it['quantity'] . '</td>'
@@ -60,9 +65,12 @@ class ReceiptService {
               . '<p>Receipt No: ' . htmlspecialchars($data['receipt']['receiptID']) . '<br>'
               . 'Order: ' . htmlspecialchars($h['orderID']) . '<br>'
               . 'Date: ' . date('d/m/Y H:i', strtotime($h['paymentDate'])) . '<br>'
-              . 'Table: ' . htmlspecialchars((string)$h['tableNumber']) . '</p><hr>'
+              . 'Table: ' . htmlspecialchars((string)$table) . '</p><hr>'
               . '<table width="100%" cellpadding="4">' . $rows . '</table><hr>'
-              . '<p style="font-size:18px;"><strong>Total: RM ' . number_format((float)$h['paymentAmount'], 2) . '</strong></p>'
+              . '<p>Subtotal: RM ' . number_format($sub, 2) . '<br>'
+              . 'Service Charge (10%): RM ' . number_format($service, 2) . '<br>'
+              . 'SST (6%): RM ' . number_format($sst, 2) . '</p>'
+              . '<p style="font-size:18px;"><strong>Total: RM ' . number_format($total, 2) . '</strong></p>'
               . '<p>Payment Method: ' . htmlspecialchars($method) . '</p>'
               . '<p style="text-align:center;color:#777;">Thank you for dining with us!</p></div>';
 
