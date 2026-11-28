@@ -3,9 +3,9 @@ require_once __DIR__ . '/../data/ReceiptData.php';
 require_once __DIR__ . '/MailService.php';
 
 class ReceiptService {
-    const NAME    = 'DineNest Restaurant';
-    const ADDRESS = 'No. 1, Jalan Contoh, Taman Contoh, 53300 Kuala Lumpur';
-    const PHONE   = '+603-1234 5678';
+    const NAME     = 'DineNest Restaurant';
+    const ADDRESS  = 'No. 1, Jalan Contoh, Taman Contoh, 53300 Kuala Lumpur';
+    const PHONE    = '+603-1234 5678';
     const TAX_NOTE = 'ALL PRICES ARE IN RINGGIT MALAYSIA AND ARE SUBJECT TO 10% SERVICE CHARGE AND 6% SST.';
 
     private ReceiptData $data;
@@ -35,8 +35,8 @@ class ReceiptService {
         ];
     }
 
-    /** 收據 HTML（Email 與下載共用，樣式內嵌） */
-    public function renderHtml(array $data): string {
+    /** 收據內容（不含外框），Email 與 Download 共用 */
+    public function renderInner(array $data): string {
         $h = $data['header'];
         $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 
@@ -55,25 +55,36 @@ class ReceiptService {
                    . '</td><td align="right">RM ' . number_format((float)$it['subtotal'], 2) . '</td></tr>';
         }
 
-        return '<div style="font-family:\'Courier New\',monospace;font-size:15px;max-width:420px;margin:auto;border:1px solid #ddd;padding:22px;color:#222;">'
-            . '<h2 style="text-align:center;margin:0;">' . $e(self::NAME) . '</h2>'
-            . '<p style="text-align:center;margin:4px 0 12px;font-size:13px;color:#555;">' . $e(self::ADDRESS) . '<br>Tel: ' . $e(self::PHONE) . '</p><hr>'
+        return '<h2 style="text-align:center;margin:0;">' . $e(self::NAME) . '</h2>'
+            . '<p style="text-align:center;margin:4px 0 12px;font-size:13px;color:#555;">' . $e(self::ADDRESS) . '<br>Tel: ' . $e(self::PHONE) . '</p>'
+            . '<hr style="border:0;border-top:1px dashed #999;">'
             . '<p>Receipt No : ' . $e($data['receipt']['receiptID']) . '<br>'
             . 'Payment ID : ' . $e($h['paymentID']) . '<br>'
             . 'Order ID : ' . $e($h['orderID']) . ' (' . $e($h['orderType']) . ')<br>'
             . 'Date &amp; Time : ' . date('d/m/Y H:i', strtotime($h['paymentDate'])) . '<br>'
             . 'Customer : ' . $e($h['customerName']) . '<br>'
             . 'Table : ' . $e($h['tableNumber'] ?? '-') . '<br>'
-            . 'Status : ' . $e($status) . '</p><hr>'
-            . '<table width="100%" cellpadding="4" style="font-size:15px;">' . $rows . '</table><hr>'
+            . 'Status : ' . $e($status) . '</p>'
+            . '<hr style="border:0;border-top:1px dashed #999;">'
+            . '<table width="100%" cellpadding="4" style="font-size:15px;border-collapse:collapse;">' . $rows . '</table>'
+            . '<hr style="border:0;border-top:1px dashed #999;">'
             . '<p>Subtotal : RM ' . number_format($sub, 2) . '<br>'
             . 'Service Charge (10%) : RM ' . number_format($service, 2) . '<br>'
             . 'SST (6%) : RM ' . number_format($sst, 2) . '</p>'
             . '<p style="font-size:19px;"><strong>TOTAL : RM ' . number_format($total, 2) . '</strong></p>'
-            . '<p>Payment Method : ' . $e($method) . '</p><hr>'
+            . '<p>Payment Method : ' . $e($method) . '</p>'
+            . '<hr style="border:0;border-top:1px dashed #999;">'
             . '<p style="text-align:center;margin:12px 0 4px;">Thank you for dining with us!</p>'
-            . '<p style="text-align:center;font-size:11px;color:#555;">' . self::TAX_NOTE . '</p>'
-            . '</div>';
+            . '<p style="text-align:center;font-size:11px;color:#555;">' . self::TAX_NOTE . '</p>';
+    }
+
+    /** Email 用：灰底 + 白紙 + 點狀上下邊 + 陰影（郵件客戶端不支援真鋸齒） */
+    public function renderHtml(array $data): string {
+        return '<div style="background:#ffffff;padding:20px 10px;">'
+            . '<div style="font-family:\'Courier New\',monospace;font-size:15px;max-width:420px;margin:auto;background:#fff;'
+            . 'border:1px solid #ddd;padding:24px;color:#222;">'
+            . $this->renderInner($data)
+            . '</div></div>';
     }
 
     public function emailToCustomer(string $paymentID): array {
@@ -85,10 +96,10 @@ class ReceiptService {
         }
 
         $greeting = '<div style="font-family:Arial,sans-serif;text-align:left;margin:0 0 18px;color:#222;line-height:1.7;font-size:15px;">'
-                    . '<p style="margin:0 0 10px;">Dear ' . htmlspecialchars($h['customerName'], ENT_QUOTES, 'UTF-8') . ',</p>'
-                    . '<p style="margin:0 0 10px;">Thank you for dining with us at ' . htmlspecialchars(self::NAME, ENT_QUOTES, 'UTF-8') . '! '
-                    . 'We hope you enjoyed your meal and look forward to serving you again soon.</p>'
-                    . '<p style="margin:0;">Please find your receipt below.</p></div>';
+            . '<p style="margin:0 0 10px;">Dear ' . htmlspecialchars($h['customerName'], ENT_QUOTES, 'UTF-8') . ',</p>'
+            . '<p style="margin:0 0 10px;">Thank you for dining with us at ' . htmlspecialchars(self::NAME, ENT_QUOTES, 'UTF-8') . '! '
+            . 'We hope you enjoyed your meal and look forward to serving you again soon.</p>'
+            . '<p style="margin:0;">Please find your receipt below.</p></div>';
 
         return (new MailService())->send(
             $h['customerEmail'], $h['customerName'],

@@ -1058,3 +1058,18 @@ body:not(.inner-page):not(.auth-page) .hero { margin-top: 0; padding-top: 140px;
 
 /* 管理端：頁面上方的動作按鈕置中（Take Payment、Add Customer…） */
 .page-actions, .list-page .page-main .container > p:has(> .btn) { text-align: center; }
+
+@media print {
+  html, body, .payment-page, .feedback-page, .receipt-page {
+    background: #fff !important;
+  }
+  .navbar, .site-footer, footer, .no-print, .receipt-tabs, .bubble-field { display: none !important; }
+  .page-main { padding: 0 !important; background: #fff !important; }
+  .page-title, .page-sub { display: none !important; }
+  .receipt {
+    filter: none !important; box-shadow: none !important;
+    border: 1px solid #ccc; margin: 0 auto !important; max-width: 420px;
+  }
+  .receipt::before, .receipt::after { display: none !important; }
+  .receipt-void { color: rgba(192,80,77,.5); }
+}
