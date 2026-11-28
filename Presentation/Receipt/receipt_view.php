@@ -44,21 +44,23 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="receipt">
     <?php if ($voided): ?><div class="receipt-void">VOIDED</div><?php endif; ?>
-    <h2><?= $e($restaurantName) ?></h2>
+    <h2><?= $e(ReceiptService::NAME) ?></h2>
+    <p class="center rc-sub"><?= $e(ReceiptService::ADDRESS) ?><br>Tel: <?= $e(ReceiptService::PHONE) ?></p>
     <hr>
     <p>Receipt No : <?= $e($data['receipt']['receiptID']) ?></p>
     <p>Payment ID : <?= $e($h['paymentID']) ?></p>
     <p>Order ID   : <?= $e($h['orderID']) ?> (<?= $e($h['orderType']) ?>)</p>
-    <p>Date       : <?= date('d/m/Y H:i', strtotime($h['paymentDate'])) ?></p>
+    <p>Date &amp; Time : <?= date('d/m/Y H:i', strtotime($h['paymentDate'])) ?></p>
     <p>Customer   : <?= $e($h['customerName']) ?></p>
     <p>Table      : <?= $e($h['tableNumber'] ?? '-') ?></p>
+    <p>Status     : <?= $voided ? 'CANCELLED' : 'PAID' ?></p>
     <hr>
     <table>
-        <tr><th style="text-align:left">Item</th><th>Qty</th><th class="r">Amount</th></tr>
+        <tr><th>Item</th><th>Qty</th><th class="r">Amount</th></tr>
         <?php foreach ($data['items'] as $it): ?>
         <tr>
             <td><?= $e($it['foodName']) ?></td>
-            <td>x<?= (int)$it['quantity'] ?></td>
+            <td style="text-align:center;">x<?= (int)$it['quantity'] ?></td>
             <td class="r">RM <?= number_format((float)$it['subtotal'], 2) ?></td>
         </tr>
         <?php endforeach; ?>
@@ -69,15 +71,16 @@ include __DIR__ . '/../includes/header.php';
     <p>SST (6%) : RM <?= number_format($sst, 2) ?></p>
     <p class="total">TOTAL <span>RM <?= number_format($nett, 2) ?></span></p>
     <p>Payment Method : <?= $e($h['paymentMethod']) ?><?= !empty($h['onlineType']) ? ' (' . $e($h['onlineType']) . ')' : '' ?></p>
-    <p>Status         : <?= $voided ? 'CANCELLED' : 'PAID' ?></p>
     <hr>
-    <p class="center">Thank you!</p>
+    <p class="center">Thank you for dining with us!</p>
+        <p class="center rc-sub" style="font-size:.72rem;">ALL PRICES ARE IN RINGGIT MALAYSIA AND ARE SUBJECT TO 10% SERVICE CHARGE AND 6% SST.</p>
 </div>
 
-<div class="no-print" style="text-align:center;margin-top:16px;">
+<div class="no-print" style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;">
     <button onclick="window.print()" class="btn btn-gold btn-sm">Print</button>
+    <a href="receipt_download.php?id=<?= urlencode($id) ?>&type=<?= urlencode($type) ?>" class="btn btn-gold btn-sm">Download</a>
     <?php if (!$voided): ?>
-        <form method="post" style="display:inline;">
+        <form method="post" style="margin:0;">
             <button type="submit" name="send_email" class="btn btn-gold btn-sm">Email to Customer</button>
         </form>
     <?php endif; ?>

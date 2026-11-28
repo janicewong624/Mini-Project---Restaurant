@@ -1049,3 +1049,12 @@ body:not(.inner-page):not(.auth-page) .hero { margin-top: 0; padding-top: 140px;
 .fb-filter .btn-sm { padding: 8px 18px; font-size: .88rem; border-radius: 8px; }
 
 .tax-note { margin-top: 12px; font-size: .78rem; font-weight: 700; color: var(--soft-green-dark); text-align: center; }
+
+.receipt { max-width: 420px; font-size: 1rem; }
+.receipt .rc-sub { font-size: .85rem; color: #555; margin-bottom: 6px; }
+.receipt table th { text-align: left; border-bottom: 1px solid #999; padding-bottom: 4px; }
+.receipt table th:nth-child(2) { text-align: center; }
+.receipt table th:last-child { text-align: right; }
+
+/* 管理端：頁面上方的動作按鈕置中（Take Payment、Add Customer…） */
+.page-actions, .list-page .page-main .container > p:has(> .btn) { text-align: center; }
