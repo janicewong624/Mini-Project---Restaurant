@@ -494,3 +494,19 @@ tr[hidden] { display: none; }
   .rp-table tbody tr:nth-child(even) td { background: #faf8f2 !important; }
   .rp-foot { font-size: 8pt; color: #666; margin-top: 6px; }
 }
+
+/* 标题上下留白（拿掉副标题后用） */
+.order-page .page-title {
+    margin-top: 20px;      /* 标题上面的空间，越大越往下 */
+    margin-bottom: 38px;   /* 标题下面的空间，越大离下面的内容越远 */
+}
+
+/* Filter 格子：整块的上下高度 */
+.ob-filter {
+    padding: 8px 20px;    /* 第一个数字是上下，第二个是左右；改大格子变高 */
+}
+
+/* Apply、Print 等按钮，要和输入框差不多高才整齐 */
+.ob-filter .btn-sm {
+    padding: 12px 22px;
+}

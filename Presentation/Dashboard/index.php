@@ -23,7 +23,6 @@ $tip = [
 ?>
 
 <h1 class="page-title">Dashboard</h1>
-<p class="page-sub">A quick look at orders and sales.</p>
 
 <?php include __DIR__ . '/../includes/report_filter.php'; ?>
 

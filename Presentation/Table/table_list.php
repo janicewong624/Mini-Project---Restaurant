@@ -15,11 +15,13 @@ include __DIR__ . '/../includes/order_head.php';
 ?>
 
 <h1 class="page-title">Tables</h1>
-<p class="page-sub">Manage the restaurant tables.</p>
 
 <?php $modalMsg = $flash; include __DIR__ . '/../includes/flash_modal.php'; ?>
 
-<p style="margin-bottom:14px;"><a href="table_add.php" class="btn btn-gold btn-sm">+ Add Table</a></p>
+<div class="ob-filter no-print" style="justify-content:space-between;">
+    <input type="search" id="tblSearch" class="form-control" placeholder="Search table no. or status" style="min-width:300px;" autocomplete="off">
+    <a href="table_add.php" class="btn btn-gold btn-sm">+ Add Table</a>
+</div>
 
 <table class="table-clean">
     <thead>
@@ -46,5 +48,18 @@ include __DIR__ . '/../includes/order_head.php';
     <?php endforeach; ?>
     </tbody>
 </table>
+
+<script>
+(function () {
+    var input = document.getElementById('tblSearch');
+    var rows  = document.querySelectorAll('.table-clean tbody tr');
+    input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        rows.forEach(function (tr) {
+            tr.style.display = (q === '' || tr.textContent.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+        });
+    });
+})();
+</script>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

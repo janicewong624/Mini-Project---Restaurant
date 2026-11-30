@@ -20,7 +20,6 @@ include __DIR__ . '/../includes/order_head.php';
 
 <div class="ob-pagehead">
     <h1 class="page-title">Product Sales Report</h1>
-    <p class="page-sub">Every menu item and what it sold.</p>
     <?php include __DIR__ . '/../includes/report_links.php'; ?>
 </div>
 

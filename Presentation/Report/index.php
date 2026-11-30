@@ -19,7 +19,6 @@ $cards = [
 ?>
 
 <h1 class="page-title">Reports</h1>
-<p class="page-sub">See how the restaurant is doing.</p>
 
 <div class="ob-reportcards">
     <?php foreach ($cards as [$file, $title, $text, $icon]): ?>

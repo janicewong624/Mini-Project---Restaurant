@@ -21,8 +21,6 @@ include __DIR__ . '/../includes/order_head.php';
 
 <div class="ob-pagehead">
     <h1 class="page-title">Orders</h1>
-    <p class="page-sub">All customer orders.</p>
-    <?php include __DIR__ . '/../includes/report_links.php'; ?>
 </div>
 
 <?php $modalMsg = $flash; include __DIR__ . '/../includes/flash_modal.php'; ?>
