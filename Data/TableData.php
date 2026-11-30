@@ -68,7 +68,7 @@ class TableData {
     /**
      * 依「進行中的內用訂單」自動更新桌子狀態：
      * 有 Pending 的 Dine-in 訂單 -> Occupied，沒有 -> Available。
-     * 只會動 Available / Occupied，其他狀態（例如 Reserved）不會被改。
+     * 所有桌子都依訂單自動更新（沒有手動狀態）。
      * 這樣 Member A 的付款功能把訂單改成 Completed 後，桌子也會自動空出來。
      */
     public function syncStatuses(): void {
@@ -79,8 +79,7 @@ class TableData {
                                WHERE o.tableID = restaurant_table.tableID
                                  AND o.orderType = 'Dine-in'
                                  AND o.orderStatus = 'Pending')
-                 THEN 'Occupied' ELSE 'Available' END
-             WHERE tableStatus IN ('Available', 'Occupied')"
+                 THEN 'Occupied' ELSE 'Available' END"
         );
     }
 }

@@ -86,7 +86,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if ($user['role'] === 'Customer' && $to === 'Presentation/Order/order_summary.php') {
                 header('Location: ../../' . $to);
             } elseif ($user['role'] === 'Administrator') {
-                header('Location: ../report/');          // 管理員不看首頁
+                header('Location: ../dashboard/');       // 管理員不看首頁，直接進 Dashboard
             } else {
                 header('Location: ../../index.php');
             }

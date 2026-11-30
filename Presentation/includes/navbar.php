@@ -46,6 +46,7 @@ $navA = fn(string $key): string => $navCurrent === $key ? ' class="active" aria-
                 <a href="<?= $base ?>presentation/auth/logout.php" class="btn-nav">Logout</a>
 
             <?php elseif ($role === 'Administrator'): ?>
+                <a href="<?= $base ?>presentation/dashboard/"<?= $navA('dashboard') ?>>Dashboard</a>
                 <a href="<?= $base ?>presentation/report/"<?= $navA('report') ?>>Reports</a>
                 <a href="<?= $base ?>presentation/order/"<?= $navA('order') ?>>Orders</a>
                 <a href="<?= $base ?>presentation/table/"<?= $navA('table') ?>>Tables</a>

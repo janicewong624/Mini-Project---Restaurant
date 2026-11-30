@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS restaurant_table (
     tableID VARCHAR(10) NOT NULL,
     tableNumber VARCHAR(10) NOT NULL,
     seatingCapacity TINYINT UNSIGNED NOT NULL,
-    tableStatus ENUM('Available', 'Occupied', 'Reserved') NOT NULL DEFAULT 'Available',
+    tableStatus ENUM('Available', 'Occupied') NOT NULL DEFAULT 'Available',
     PRIMARY KEY (tableID),
     UNIQUE KEY uq_restaurant_table_number (tableNumber)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS payment (
     paymentID VARCHAR(10) NOT NULL,
     orderID VARCHAR(10) NOT NULL,
     paymentAmount DECIMAL(10,2) NOT NULL,
+    serviceCharge DECIMAL(10,2) NOT NULL DEFAULT 0,
+    sst DECIMAL(10,2) NOT NULL DEFAULT 0,
     paymentMethod VARCHAR(50) NULL,
     onlineType VARCHAR(50) NULL,
     paymentDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -64,3 +66,14 @@ CREATE TABLE IF NOT EXISTS receipt (
     CONSTRAINT fk_receipt_payment FOREIGN KEY (paymentID) REFERENCES payment (paymentID)
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 已經建好資料庫的人：把下面兩段貼到 phpMyAdmin 執行一次（新建的資料庫不需要）
+-- 1) 拿掉桌子的 Reserved 狀態
+--    UPDATE restaurant_table SET tableStatus = 'Available' WHERE tableStatus = 'Reserved';
+--    ALTER TABLE restaurant_table
+--        MODIFY tableStatus ENUM('Available', 'Occupied') NOT NULL DEFAULT 'Available';
+-- 2) 付款表要有 serviceCharge / sst 欄位（報表需要）；已經有的話會報錯，可以忽略
+--    ALTER TABLE payment
+--        ADD COLUMN serviceCharge DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER paymentAmount,
+--        ADD COLUMN sst DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER serviceCharge;

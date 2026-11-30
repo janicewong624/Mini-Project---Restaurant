@@ -2,8 +2,8 @@
 require_once __DIR__ . '/../Data/TableData.php';
 
 class TableService {
-    // 桌子狀態。Available / Occupied 會依訂單自動更新；Reserved 由 admin 手動設定。
-    const STATUSES = ['Available', 'Occupied', 'Reserved'];
+    // 桌子狀態。Available / Occupied 會依訂單自動更新。
+    const STATUSES = ['Available', 'Occupied'];
 
     private TableData $data;
 
@@ -75,8 +75,7 @@ class TableService {
         $table = $this->data->findById($id);
         if ($table === null) return $this->fail("Table not found.");
         if ($this->data->countOrders($id) > 0) {
-            return $this->fail("Table {$table['tableNumber']} has order records, so it cannot be deleted. "
-                             . "You can set its status to Reserved to stop customers from using it.");
+            return $this->fail("Table {$table['tableNumber']} has order records, so it cannot be deleted.");
         }
         $this->data->delete($id);
         return ['success' => true, 'errors' => []];
