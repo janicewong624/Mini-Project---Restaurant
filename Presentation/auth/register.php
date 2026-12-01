@@ -138,9 +138,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             <div class="auth-terms">
                 <input type="checkbox" id="terms" name="terms" value="accepted" required>
                 <label for="terms">I agree to the</label>
-                <a href="terms.php" target="_blank" rel="noopener">Terms &amp; Conditions</a>
+                <button type="button" class="policy-link" data-policy-dialog="terms-dialog">Terms &amp; Conditions</button>
                 <span>and</span>
-                <a href="privacy.php" target="_blank" rel="noopener">Privacy Policy</a>
+                <button type="button" class="policy-link" data-policy-dialog="privacy-dialog">Privacy Policy</button>
                 <span>.</span>
             </div>
             <small class="auth-field-error" data-error-for="terms"></small>
@@ -152,6 +152,44 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         <a class="auth-home-link" href="../../index.php">Back to home</a>
     </section>
 </main>
+
+<dialog class="policy-dialog" id="terms-dialog" aria-labelledby="terms-dialog-title">
+    <div class="policy-dialog-header">
+        <h2 id="terms-dialog-title">Terms &amp; Conditions</h2>
+        <button type="button" class="policy-dialog-close" data-close-policy aria-label="Close">×</button>
+    </div>
+    <div class="policy-dialog-content">
+        <p>By creating an account and using DineNest Restaurant, you agree to the following terms.</p>
+        <h3>Account Registration</h3>
+        <p>Provide accurate information, use one account per email address, and keep your login credentials secure.</p>
+        <h3>System Use</h3>
+        <p>Use the system for restaurant-related purposes and do not damage, disrupt, or misuse it.</p>
+        <h3>Account Suspension</h3>
+        <p>DineNest may suspend or terminate accounts that violate these terms or misuse the system.</p>
+        <h3>Changes</h3>
+        <p>These terms may be updated when necessary.</p>
+    </div>
+    <button type="button" class="policy-dialog-action" data-close-policy>Close</button>
+</dialog>
+
+<dialog class="policy-dialog" id="privacy-dialog" aria-labelledby="privacy-dialog-title">
+    <div class="policy-dialog-header">
+        <h2 id="privacy-dialog-title">Privacy Policy</h2>
+        <button type="button" class="policy-dialog-close" data-close-policy aria-label="Close">×</button>
+    </div>
+    <div class="policy-dialog-content">
+        <p>DineNest handles account, order, payment, feedback, session, and password reset information.</p>
+        <h3>How We Use Information</h3>
+        <p>We use it to create and manage accounts, process restaurant orders and payments, review feedback, and protect the system.</p>
+        <h3>Who Can Access It</h3>
+        <p>Authorized restaurant administrators may access information needed to manage customers, orders, payments, reports, or feedback.</p>
+        <h3>Storage and Security</h3>
+        <p>Account and transaction information is stored in the restaurant database. Passwords are hashed and login credentials should be kept private.</p>
+        <h3>Your Choices</h3>
+        <p>Contact the restaurant administrator to request access to or correction or deletion of your personal information.</p>
+    </div>
+    <button type="button" class="policy-dialog-action" data-close-policy>Close</button>
+</dialog>
 
 <?php include __DIR__ . '/../includes/site_footer.php'; ?>
 <script src="../../Assets/js/auth.js"></script>

@@ -90,6 +90,7 @@
 .auth-terms {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 9px;
   margin: 4px 0 0;
   color: var(--text);
@@ -101,14 +102,98 @@
   accent-color: var(--soft-green);
 }
 
-.auth-terms a {
+.auth-terms a,
+.policy-link {
   color: var(--soft-green-dark);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.auth-terms a:hover { color: var(--gold-dark); }
+.auth-terms a:hover,
+.policy-link:hover { color: var(--gold-dark); }
+
+.policy-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.policy-dialog {
+  width: min(520px, calc(100% - 28px));
+  max-height: min(70vh, 620px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(120,146,130,.22);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 18px 55px rgba(58,58,56,.28);
+}
+
+.policy-dialog::backdrop {
+  background: rgba(58,58,56,.38);
+  backdrop-filter: blur(2px);
+}
+
+.policy-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #eee8dc;
+}
+
+.policy-dialog-header h2 {
+  color: var(--soft-green-dark);
+  font: 700 1.25rem 'Playfair Display', 'Noto Sans TC', serif;
+}
+
+.policy-dialog-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f0ea;
+  color: var(--text);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.policy-dialog-content {
+  max-height: calc(70vh - 125px);
+  overflow-y: auto;
+  padding: 16px 18px;
+}
+
+.policy-dialog-content p {
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.55;
+}
+
+.policy-dialog-content h3 {
+  margin: 14px 0 3px;
+  color: var(--soft-green-dark);
+  font-size: .95rem;
+}
+
+.policy-dialog-action {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 12px 18px 16px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--soft-green);
+  color: #fff;
+  font: 700 .9rem 'Nunito', sans-serif;
+  cursor: pointer;
+}
 
 .terms-card,
 .privacy-card { max-width: 760px; }

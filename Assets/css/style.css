@@ -626,7 +626,7 @@ textarea.form-control { resize: none; height: 110px; }
 .menu-card-body p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: .78rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 .menu-card-price {

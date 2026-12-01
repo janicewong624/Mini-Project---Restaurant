@@ -11,6 +11,23 @@ document.querySelectorAll('[data-toggle-password]').forEach((button) => {
     });
 });
 
+document.querySelectorAll('[data-policy-dialog]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const dialog = document.getElementById(button.dataset.policyDialog);
+        if (dialog?.showModal) dialog.showModal();
+    });
+});
+
+document.querySelectorAll('.policy-dialog').forEach((dialog) => {
+    dialog.querySelectorAll('[data-close-policy]').forEach((button) => {
+        button.addEventListener('click', () => dialog.close());
+    });
+
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+});
+
 const registerForm = document.getElementById('register-form');
 const loginForm = document.getElementById('login-form');
 
