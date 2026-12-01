@@ -159,15 +159,36 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         <button type="button" class="policy-dialog-close" data-close-policy aria-label="Close">×</button>
     </div>
     <div class="policy-dialog-content">
-        <p>By creating an account and using DineNest Restaurant, you agree to the following terms.</p>
-        <h3>Account Registration</h3>
-        <p>Provide accurate information, use one account per email address, and keep your login credentials secure.</p>
-        <h3>System Use</h3>
-        <p>Use the system for restaurant-related purposes and do not damage, disrupt, or misuse it.</p>
-        <h3>Account Suspension</h3>
-        <p>DineNest may suspend or terminate accounts that violate these terms or misuse the system.</p>
-        <h3>Changes</h3>
-        <p>These terms may be updated when necessary.</p>
+        <p>By creating an account and using the DineNest Restaurant system, you agree to the following terms.</p>
+
+        <h3>1. Account Registration</h3>
+        <ul>
+            <li>Provide accurate and complete information when registering.</li>
+            <li>Each email address may be registered only once.</li>
+            <li>You are responsible for keeping your account credentials secure.</li>
+        </ul>
+
+        <h3>2. Account Security</h3>
+        <ul>
+            <li>Keep your login information confidential and do not share your password.</li>
+            <li>Notify the restaurant administrator if you notice suspicious activity on your account.</li>
+        </ul>
+
+        <h3>3. System Use</h3>
+        <ul>
+            <li>Use the system for its intended restaurant-related purposes.</li>
+            <li>Do not damage, disrupt, or misuse the system.</li>
+            <li>Provide truthful information when using system features.</li>
+        </ul>
+
+        <h3>4. Account Suspension</h3>
+        <p>DineNest Restaurant may suspend or terminate accounts that violate these terms or misuse the system.</p>
+
+        <h3>5. Changes to These Terms</h3>
+        <p>These terms may be updated when necessary. Please review them periodically.</p>
+
+        <h3>6. Contact</h3>
+        <p>For questions about these terms, contact the restaurant administrator.</p>
     </div>
     <button type="button" class="policy-dialog-action" data-close-policy>Close</button>
 </dialog>
@@ -178,15 +199,39 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         <button type="button" class="policy-dialog-close" data-close-policy aria-label="Close">×</button>
     </div>
     <div class="policy-dialog-content">
-        <p>DineNest handles account, order, payment, feedback, session, and password reset information.</p>
+        <p>This policy explains what information the DineNest Restaurant system handles and why.</p>
+
+        <h3>Information We Collect</h3>
+        <ul>
+            <li><strong>Account details:</strong> your name, email address, phone number, and a password hash when you register. Your original password is not stored as readable text.</li>
+            <li><strong>Orders:</strong> items ordered, quantities, order type, table selection where applicable, order time, total, and order status.</li>
+            <li><strong>Payments:</strong> payment amount, method, and status recorded for an order. The restaurant system does not ask you to enter a card number or banking password.</li>
+            <li><strong>Feedback:</strong> the rating and comments you choose to submit, associated with your account.</li>
+            <li><strong>Session data:</strong> a session identifier used to keep you signed in and associate actions with your account.</li>
+            <li><strong>Password reset data:</strong> a hashed, single-use reset token and its expiry time when you request a password reset.</li>
+        </ul>
+
         <h3>How We Use Information</h3>
-        <p>We use it to create and manage accounts, process restaurant orders and payments, review feedback, and protect the system.</p>
-        <h3>Who Can Access It</h3>
-        <p>Authorized restaurant administrators may access information needed to manage customers, orders, payments, reports, or feedback.</p>
+        <ul>
+            <li>To create and maintain your account and authenticate sign-ins.</li>
+            <li>To prepare and manage orders, tables, and payment records.</li>
+            <li>To review feedback and operate, support, and protect the restaurant system.</li>
+        </ul>
+
+        <h3>Who Can Access Information</h3>
+        <p>Authorized restaurant administrators may access account and transaction information when needed to manage customers, orders, payments, reports, or feedback. Information may also be disclosed when required by applicable law.</p>
+
         <h3>Storage and Security</h3>
-        <p>Account and transaction information is stored in the restaurant database. Passwords are hashed and login credentials should be kept private.</p>
-        <h3>Your Choices</h3>
-        <p>Contact the restaurant administrator to request access to or correction or deletion of your personal information.</p>
+        <p>Information is stored in the restaurant system's database. Passwords are hashed before storage. No online system can guarantee absolute security, so please keep your login credentials private and contact the restaurant administrator if you suspect unauthorized access.</p>
+
+        <h3>Retention and Your Choices</h3>
+        <p>Account, order, payment, and feedback records may be kept for restaurant operations and record-keeping. To request access to or correction or deletion of your personal information, contact the restaurant administrator. Some transaction records may need to be retained for operational or legal reasons.</p>
+
+        <h3>Changes to This Policy</h3>
+        <p>This policy may be updated when the system's data practices change. The latest version will be available on this page.</p>
+
+        <h3>Contact</h3>
+        <p>For privacy questions or requests, contact the restaurant administrator.</p>
     </div>
     <button type="button" class="policy-dialog-action" data-close-policy>Close</button>
 </dialog>

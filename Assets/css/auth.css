@@ -176,6 +176,15 @@
   line-height: 1.55;
 }
 
+.policy-dialog-content ul {
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.55;
+}
+
+.policy-dialog-content li { margin: 4px 0; }
+
 .policy-dialog-content h3 {
   margin: 14px 0 3px;
   color: var(--soft-green-dark);
