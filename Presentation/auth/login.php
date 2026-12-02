@@ -80,13 +80,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $_SESSION['name'] = $user['name'];
             $_SESSION['role'] = $user['role'];
 
-            // 訪客下單時被請來登入：回到訂單摘要（購物車還在 session 裡）
             $to = $_SESSION['after_login'] ?? '';
             unset($_SESSION['after_login']);
             if ($user['role'] === 'Customer' && $to === 'Presentation/Order/order_summary.php') {
                 header('Location: ../../' . $to);
             } elseif ($user['role'] === 'Administrator') {
-                header('Location: ../dashboard/');       // 管理員不看首頁，直接進 Dashboard
+                header('Location: ../dashboard/');     
             } else {
                 header('Location: ../../index.php');
             }
