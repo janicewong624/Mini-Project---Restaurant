@@ -9,7 +9,6 @@
  * @var string      $restaurantName  餐廳名稱
  */
 
-// 目前在哪一頁：用網址判斷，所以每個頁面都不用另外設定。
 $script  = strtolower(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''));
 $curPage = basename($script, '.php');
 $curDir  = preg_match('#/presentation/([^/]+)/#', $script, $m) ? $m[1] : 'home';
