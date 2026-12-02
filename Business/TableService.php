@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../Data/TableData.php';
 
 class TableService {
-    // 桌子狀態。Available / Occupied 會依訂單自動更新。
+    // Available / Occupied are updated automatically from active dine-in orders.
     const STATUSES = ['Available', 'Occupied'];
 
     private TableData $data;
@@ -21,7 +21,7 @@ class TableService {
         return $this->data->findById($id);
     }
 
-    /** 驗證桌號、座位數、狀態，回傳錯誤訊息陣列（空陣列 = 通過） */
+    /** Validates number, capacity and status. Returns an array of errors (empty = valid). */
     private function validate(string $number, string $capacity, string $status, ?string $excludeID): array {
         $errors = [];
 

@@ -9,7 +9,7 @@ $errors  = [];
 $type    = '';
 $tableNo = '';
 $myOrders = $service->getMyOpenOrders($user['userID']);
-$existing = $myOrders ? $myOrders[0]['orderID'] : '';   // 有進行中的訂單 -> 預設「加點到原訂單」
+$existing = $myOrders ? $myOrders[0]['orderID'] : '';   // an open order exists -> default to adding to it
 
 if (!$cart) {
     order_flash_set("Your order is empty. Please choose some food first.", 'error');
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $errors = array_merge($errors, $lineErrors);
 $available = $service->getAvailableTableNumbers();
 $myTables  = $service->getMyActiveTables($user['userID']);
-if ($tableNo === '' && count($myTables) === 1) $tableNo = $myTables[0];   // 加點餐：預設沿用自己的桌子
+if ($tableNo === '' && count($myTables) === 1) $tableNo = $myTables[0];   // adding to an order: default to the customer's own table
 
 $pageTitle = 'Dine-in or Takeaway';
 $bodyClass = 'feedback-page order-page';
@@ -128,7 +128,7 @@ function toggleTable() {
     const dine = document.querySelector('input[name="orderType"][value="Dine-in"]').checked;
     tableBox.style.display = dine ? 'block' : 'none';
 }
-// 選了「加點到原訂單」就不用再選內用/外帶和桌號
+// Adding to an existing order needs no order type or table number
 const newBox = document.getElementById('newOrderBox');
 function toggleNew() {
     const ex = document.querySelector('input[name="existingOrder"]:checked');

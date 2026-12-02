@@ -7,10 +7,9 @@ $service = new OrderService();
 $orders  = $service->getByUser($user['userID']);
 $flash   = order_flash_get();
 
-// ?open=O0001 或 ?open=O0001,O0002 -> 這些訂單一進來就是展開的
+// ?open=O0001 or ?open=O0001,O0002 -> these orders start expanded
 $open = array_filter(array_map('trim', explode(',', (string)($_GET['open'] ?? ''))));
 
-// 每張訂單的明細（只會是自己的訂單）
 $details = [];
 foreach ($orders as $o) {
     $d = $service->getDetail($o['orderID'], $user['userID']);
@@ -129,12 +128,12 @@ include __DIR__ . '/../includes/order_head.php';
 </div>
 
 <script>
-// 剛下單 / 從別頁指定要展開的那一張，捲動到畫面中間
+// Scroll the pre-opened order into view
 const target = document.querySelector('.ob-order[open]');
 if (target) target.scrollIntoView({ block: 'center' });
 
 <?php if ($hasPending): ?>
-// 有 Pending 的訂單時，每 20 秒自動更新（保留目前展開的訂單）
+// Auto-refresh every 20s while an order is Pending, keeping open orders expanded
 setTimeout(() => {
     const ids = [...document.querySelectorAll('.ob-order[open]')].map(d => d.dataset.id);
     location.href = 'my_orders.php' + (ids.length ? '?open=' + encodeURIComponent(ids.join(',')) : '');

@@ -1,10 +1,12 @@
 <?php
 /**
- * admin 新增 / 修改訂單共用的表單欄位：用餐方式、桌號、菜單數量。
- * 需要：$type, $tableNo, $menu（菜單陣列）, $qty（[menuItemID => 數量]）
- * @var Closure     $e  
- * @var array       $menu
- * @var string      $type
+ * Form fields shared by admin Add / Edit Order: order type, table number, item quantities.
+ *
+ * @var Closure $e        htmlspecialchars shortcut
+ * @var string  $type     Dine-in | Takeaway
+ * @var string  $tableNo
+ * @var array   $menu     menu items
+ * @var array   $qty      [menuItemID => quantity]
  */
 ?>
 <div class="form-group">

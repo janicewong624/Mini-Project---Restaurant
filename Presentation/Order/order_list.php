@@ -10,7 +10,7 @@ $fFrom   = $_GET['from'] ?? '';
 $fTo     = $_GET['to'] ?? '';
 $orders  = $service->search(['status' => $fStatus, 'type' => $fType, 'from' => $fFrom, 'to' => $fTo]);
 $flash   = order_flash_get();
-$here    = basename($_SERVER['SCRIPT_NAME']) . ($_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '');  
+$here    = basename($_SERVER['SCRIPT_NAME']) . ($_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '');
 
 $pageTitle = 'Orders';
 $bodyClass = 'feedback-page order-page list-page';
@@ -45,6 +45,7 @@ include __DIR__ . '/../includes/order_head.php';
     <a href="order_add.php" class="btn btn-gold btn-sm" style="margin-left:auto;">+ New Order</a>
 </form>
 
+<div class="ob-scroll ob-scroll-y" style="--ob-offset: 240px;">
 <table class="table-clean ob-orders-table">
     <thead>
         <tr>
@@ -106,9 +107,10 @@ include __DIR__ . '/../includes/order_head.php';
     <?php endforeach; ?>
     </tbody>
 </table>
+</div>
 
 <script>
-// 直接在列表改狀態：選好就送出（取消是不可逆的，先確認）
+// Change status straight from the list; cancelling is irreversible, so confirm first
 document.querySelectorAll('.ob-status-select').forEach(sel => {
     sel.addEventListener('change', () => {
         const from = sel.dataset.current, to = sel.value, id = sel.dataset.order;

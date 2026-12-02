@@ -4,7 +4,7 @@ require_once __DIR__ . '/../Data/TableData.php';
 
 class OrderService {
     const TYPES    = ['Dine-in', 'Takeaway'];
-    const STATUSES = ['Pending', 'Completed', 'Cancelled'];   // 跟 Member A 的付款功能用同一組狀態
+    const STATUSES = ['Pending', 'Completed', 'Cancelled'];   // same set as the payment module
     const MAX_QTY  = 99;
 
     private OrderData $data;
@@ -12,10 +12,10 @@ class OrderService {
 
     public function __construct() {
         $this->data   = new OrderData();
-        $this->tables = new TableData($this->data->pdo());   // 共用同一個連線，交易才會一起 commit
+        $this->tables = new TableData($this->data->pdo());   // share one connection so transactions commit together
     }
 
-    // ---------- 讀取 ----------
+    // ---------- Read ----------
 
     public function getMenu(): array      { return $this->data->getMenuItems(); }
     public function getCustomers(): array { return $this->data->getCustomers(); }
@@ -29,14 +29,14 @@ class OrderService {
         return $out;
     }
 
-    /** 這位顧客目前正在用的桌號（還有 Pending 內用訂單） */
+    /** Table numbers this customer is currently using (has a Pending dine-in order). */
     public function getMyActiveTables(string $userID): array { return $this->data->findMyActiveTableNumbers($userID); }
 
     public function getMyOpenOrders(string $userID): array { return $this->data->findMyOpenDineInOrders($userID); }
 
     public function getByUser(string $userID): array   { return $this->data->findByUser($userID); }
 
-    /** admin 訂單列表的篩選（狀態 / 方式 / 日期範圍），不合法的條件直接忽略 */
+    /** Admin order list filter (status / type / date range); invalid values are ignored. */
     public function search(array $in): array {
         $f = [];
         if (in_array($in['status'] ?? '', self::STATUSES, true)) $f['status'] = $in['status'];
@@ -49,14 +49,14 @@ class OrderService {
         return $this->data->findAll($f);
     }
 
-    /** 'YYYY-MM-DD' 而且是真的有這一天才回傳，否則 null */
+    /** Returns the string only if it is a real 'YYYY-MM-DD' date, otherwise null. */
     public static function validDate(string $s): ?string {
         $d = DateTime::createFromFormat('Y-m-d', $s);
         return ($d && $d->format('Y-m-d') === $s) ? $s : null;
     }
 
     /**
-     * 訂單 + 明細。$onlyUserID 有值時（顧客）只能看自己的訂單，別人的回傳 null。
+     * Order + its items. When $onlyUserID is set (customer), other people's orders return null.
      * @return array{order:array,items:array}|null
      */
     public function getDetail(string $orderID, ?string $onlyUserID = null): ?array {
@@ -66,11 +66,11 @@ class OrderService {
         return ['order' => $order, 'items' => $this->data->findItems($orderID)];
     }
 
-    // ---------- 數量 / 購物車 ----------
+    // ---------- Quantities / cart ----------
 
     /**
-     * 把表單送來的 qty[menuItemID] => 數量 整理成 [menuItemID => int]（數量 0 或空白 = 不要，會被拿掉）
-     * @return array{0:array<string,int>,1:string[]} [購物車, 錯誤訊息]
+     * Turns posted qty[menuItemID] => quantity into [menuItemID => int]; 0 or blank is dropped.
+     * @return array{0:array<string,int>,1:string[]} [cart, errors]
      */
     public function normalizeQuantities(array $raw): array {
         $cart = [];
@@ -93,7 +93,7 @@ class OrderService {
     }
 
     /**
-     * 購物車 -> 明細行 + 總額（價格一律用資料庫現在的價格）
+     * Cart -> order lines + total (always priced from the current database price).
      * @return array{0:array,1:float,2:string[]} [lines, total, errors]
      */
     public function buildLines(array $cart): array {
@@ -122,12 +122,12 @@ class OrderService {
         return [$lines, round($total, 2), $errors];
     }
 
-    // ---------- 下單 / 修改 ----------
+    // ---------- Place / update ----------
 
     /**
-     * 驗證「明細 + 用餐方式 + 桌號」。
-     * Dine-in 一定要有桌號，且那張桌子要存在、是空的；Takeaway 不需要桌號（tableID = NULL）。
-     * @param array|null $current 修改訂單時傳入原本的訂單（原本的桌子不算被佔用）
+     * Validates items + order type + table number.
+     * Dine-in needs an existing, available table; Takeaway needs none (tableID = NULL).
+     * @param array|null $current the original order when editing (its own table is not "taken")
      * @return array{0:string[],1:array,2:float,3:?string} [errors, lines, total, tableID]
      */
     private function prepare(array $cart, string $type, string $tableNumber, ?array $current = null, ?string $userID = null): array {
@@ -149,7 +149,7 @@ class OrderService {
                     $errors[] = "Table $tableNumber does not exist.";
                 } else {
                     $sameAsBefore = $current !== null && $current['tableID'] === $t['tableID'];
-                    // 同一位顧客加點餐：桌子雖然是 Occupied，但只有他自己在用，就允許沿用
+                    // Same customer adding to an order: the table is Occupied but only by them, so allow it
                     $myOwnTable = $userID !== null
                         && $t['tableStatus'] === 'Occupied'
                         && !$this->data->tableInUseByOthers($t['tableID'], $userID);
@@ -187,9 +187,9 @@ class OrderService {
     }
 
     /**
-     * 顧客加點餐：把新的菜合併進「自己進行中、還沒付款」的訂單。
-     * 同一道菜 -> 數量相加（沿用原本的單價）；新的菜 -> 新增一行。
-     * 總額和 Pending 付款金額一起更新，所以結帳時還是只有一張帳單。
+     * Customer adds items to their own open, unpaid order.
+     * Same item -> quantities add up (original unit price kept); new item -> new line.
+     * The order total and the Pending payment amount are updated together, so there is still one bill.
      */
     public function addToOrder(string $orderID, string $userID, array $cart): array {
         $order = $this->data->findOrder($orderID);
@@ -238,7 +238,7 @@ class OrderService {
         return ['success' => true, 'errors' => [], 'id' => $orderID];
     }
 
-    /** 修改訂單（只有 Pending 的訂單可以改）：重算明細、總額、桌子，並同步 Pending 付款的金額 */
+    /** Edits an order (Pending only): recomputes lines, total and table, and syncs the Pending payment amount. */
     public function update(string $orderID, array $cart, string $type, string $tableNumber): array {
         $order = $this->data->findOrder($orderID);
         if (!$order) return $this->fail("Order not found.");
@@ -266,9 +266,9 @@ class OrderService {
         return ['success' => true, 'errors' => []];
     }
 
-    // ---------- 取消 / 刪除 ----------
+    // ---------- Cancel / delete ----------
 
-    /** 取消訂單。$byUserID 有值（顧客取消）時，只能取消自己的訂單 */
+    /** Cancels an order. When $byUserID is set (customer), only their own orders can be cancelled. */
     public function cancel(string $orderID, ?string $byUserID = null): array {
         $order = $this->data->findOrder($orderID);
         if (!$order) return $this->fail("Order not found.");
@@ -294,8 +294,8 @@ class OrderService {
     }
 
     /**
-     * admin 直接改訂單狀態。訂單狀態和付款是分開的：送完餐就可以標 Completed，不一定要先收款。
-     * 只有一種情況不能改：已經有「已收款」的付款紀錄，要先到 Payments 取消付款。
+     * Admin changes an order's status directly. Status and payment are separate, so an order can be
+     * marked Completed before payment. The only block: a recorded (Completed) payment must be cancelled first.
      */
     public function changeStatus(string $orderID, string $to): array {
         $order = $this->data->findOrder($orderID);
@@ -322,7 +322,7 @@ class OrderService {
         return ['success' => true, 'errors' => []];
     }
 
-    /** 永久刪除（admin）：已付款或已有收據的訂單不能刪，請用取消 */
+    /** Permanently deletes an order (admin). Paid orders and orders with receipts cannot be deleted; cancel instead. */
     public function delete(string $orderID): array {
         $order = $this->data->findOrder($orderID);
         if (!$order) return $this->fail("Order not found.");

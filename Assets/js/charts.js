@@ -1,11 +1,11 @@
 /**
- * 報表用的小型圖表（純 SVG，不需要外部套件，離線也能用）：
- *   donut   圓環圖：滑鼠靠近 / 點擊 → 小框顯示標題、數量、金額、百分比
- *   hbars   橫向長條圖（Dashboard 前五名菜色）
- *   columns 直式長條圖（Sales by Day / Month / Year，y 軸 = gross sales）
+ * Small SVG charts for the Dashboard and reports (no external library, works offline):
+ *   donut    ring chart; hovering a slice shows a tooltip with label, quantity, amount and percentage
+ *   hbars    horizontal bars (Dashboard top 5 menu items)
+ *   columns  vertical bars (Sales by Day / Month / Year, y = gross sales); scrolls sideways when crowded
  *
- * 用法：<div class="rc" data-chart="donut" data-config='{...json...}'></div>
- * （PHP 端用 chart_attrs() 產生 data-* 屬性，見 includes/report_helpers.php）
+ * Usage: <div class="rc" data-chart="donut" data-config='{...json...}'></div>
+ * (PHP builds the data-* attributes with chart_attrs(), see includes/report_helpers.php)
  */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
     return n;
   }
 
-  /* ---------- 數字格式 ---------- */
+  /* ---------- number formatting ---------- */
   function money(v) { return 'RM ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function fmt(type, v) {
     v = Number(v) || 0;
@@ -36,7 +36,7 @@
     return v.toLocaleString('en-US');
   }
 
-  /* ---------- 小框（tooltip） ---------- */
+  /* ---------- tooltip ---------- */
   var tip;
   function getTip() {
     if (!tip) { tip = html('div', 'rc-tip', document.body); tip.setAttribute('role', 'tooltip'); }
@@ -68,14 +68,14 @@
     node.addEventListener('mouseenter', function (e) { showTip(item, rows, e.clientX, e.clientY); if (onOn) onOn(); });
     node.addEventListener('mousemove',  function (e) { moveTip(e.clientX, e.clientY); });
     node.addEventListener('mouseleave', function ()  { hideTip(); if (onOff) onOff(); });
-    // 手機：點一下顯示
+    // Touch screens: tap to show
     node.addEventListener('click', function (e) { showTip(item, rows, e.clientX, e.clientY); e.stopPropagation(); });
   }
   document.addEventListener('click', hideTip);
 
   function empty(host, msg) { html('p', 'rc-empty', host, msg || 'No data in this period.'); }
 
-  /* ---------- 圓環圖 ---------- */
+  /* ---------- donut ---------- */
   function donut(host, cfg) {
     var items = (cfg.items || []).filter(function (i) { return Number(i[cfg.valueKey]) > 0; });
     if (!items.length) return empty(host);
@@ -86,7 +86,7 @@
     el('circle', { cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: '#eee8dc', 'stroke-width': sw }, svg);
 
     var total = items.reduce(function (s, i) { return s + Number(i[cfg.valueKey]); }, 0);
-    var gap = items.length > 1 ? 2 : 0, offset = 0, slices = [], legendRows = [];
+    var gap = items.length > 1 ? 2 : 0, offset = 0;
 
     var legend = html('ul', 'rc-legend', wrap);
     items.forEach(function (it, idx) {
@@ -100,25 +100,27 @@
       }, svg);
       offset += len;
 
+      // Legend: name + percentage only; no tooltip here
       var li = html('li', 'rc-legend-row', legend);
-      var sw1 = html('i', null, li); sw1.style.background = color;
+      var dot = html('i', null, li); dot.style.background = color;
       html('span', 'rc-legend-name', li, it.label);
-      html('b', 'rc-legend-val', li, fmt(cfg.legendFmt || cfg.valueFmt || 'int', it[cfg.valueKey]) + '  ·  ' + fmt('pct', it.percent));
+      html('b', 'rc-legend-val', li, fmt('pct', it.percent));
 
       function on()  { circle.classList.add('on');  li.classList.add('on'); }
       function off() { circle.classList.remove('on'); li.classList.remove('on'); }
-      bindTip(circle, it, cfg.tip, on, off);
-      bindTip(li, it, cfg.tip, on, off);
+      bindTip(circle, it, cfg.tip, on, off);                 // tooltip on the ring only
+      li.addEventListener('mouseenter', on);                 // legend only highlights its slice
+      li.addEventListener('mouseleave', off);
     });
 
     var ctr = el('text', { x: size / 2, y: size / 2 - 2, 'text-anchor': 'middle', class: 'rc-center-val' }, svg);
     ctr.textContent = fmt(cfg.valueFmt || 'int', total);
-    ctr.style.fontSize = ctr.textContent.length > 12 ? '12px' : ctr.textContent.length > 9 ? '14px' : '17px';   // 數字長就縮小，才放得進圓心
+    ctr.style.fontSize = ctr.textContent.length > 12 ? '12px' : ctr.textContent.length > 9 ? '14px' : '17px';   // shrink long numbers to fit the hole
     var ctr2 = el('text', { x: size / 2, y: size / 2 + 18, 'text-anchor': 'middle', class: 'rc-center-lbl' }, svg);
     ctr2.textContent = cfg.centerLabel || 'Total';
   }
 
-  /* ---------- 橫向長條圖 ---------- */
+  /* ---------- horizontal bars ---------- */
   function hbars(host, cfg) {
     var items = cfg.items || [];
     if (!items.length) return empty(host);
@@ -137,39 +139,54 @@
     });
   }
 
-  /* ---------- 直式長條圖（x = 日期 / 月 / 年，y = gross sales） ---------- */
+  /* ---------- vertical bars (x = day / month / year, y = gross sales) ---------- */
   function niceMax(v) {
     if (v <= 0) return 10;
     var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
     var nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
     return nice * p;
   }
-  function columns(host, cfg) {
+
+  /**
+   * Every item gets its own slot and label. The y-axis is a separate fixed SVG and the bars sit in a
+   * scrollable box, so with many items a horizontal scrollbar appears under the chart and the scale stays visible.
+   * When printing there is no scrolling: the slots shrink to fit the page width.
+   */
+  function columns(host, cfg, printing) {
     var items = cfg.items || [];
     if (!items.length) return empty(host, 'No sales in this period.');
 
-    var W = Math.max(host.clientWidth || 700, 320), H = 320;
-    var m = { l: 64, r: 14, t: 14, b: 54 };
-    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var AXIS_W = 64, H = 300, MIN_SLOT = 38, PAD_R = 10;
+    var m = { t: 14, b: 30 }, ih = H - m.t - m.b;
+    var avail = Math.max((host.clientWidth || 700) - AXIS_W - PAD_R, 240);
+    var slot = printing ? avail / items.length : Math.max(avail / items.length, MIN_SLOT);
+    var plotW = slot * items.length, svgW = plotW + PAD_R;
     var max = niceMax(Math.max.apply(null, items.map(function (i) { return Number(i[cfg.valueKey]); })));
-    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rc-col-svg', role: 'img', 'aria-label': cfg.title || 'Column chart' }, host);
 
-    // y 軸格線
-    for (var g = 0; g <= 5; g++) {
-      var v = max / 5 * g, y = m.t + ih - ih * g / 5;
-      el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, class: g === 0 ? 'rc-axis' : 'rc-grid' }, svg);
-      var lab = el('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', class: 'rc-tick' }, svg);
-      lab.textContent = v >= 1000 ? Number((v / 1000).toFixed(1)) + 'k' : Number(v.toFixed(2));
-    }
-    var yt = el('text', { x: 14, y: m.t + ih / 2, 'text-anchor': 'middle', class: 'rc-axis-title', transform: 'rotate(-90 14 ' + (m.t + ih / 2) + ')' }, svg);
+    var wrap = html('div', 'rc-colwrap', host);
+
+    // Fixed y-axis: title + tick labels
+    var yAxis = el('svg', { width: AXIS_W, height: H, class: 'rc-yaxis', 'aria-hidden': 'true' }, wrap);
+    var yt = el('text', { x: 14, y: m.t + ih / 2, 'text-anchor': 'middle', class: 'rc-axis-title', transform: 'rotate(-90 14 ' + (m.t + ih / 2) + ')' }, yAxis);
     yt.textContent = cfg.yTitle || 'Gross sales (RM)';
 
-    var slot = iw / items.length, bw = Math.min(Math.max(slot * 0.62, 3), 56);
-    var every = Math.ceil(items.length / Math.max(Math.floor(iw / 62), 1));   // x 標籤太擠就隔幾個顯示
+    // Scrollable plot: grid lines, bars, x labels
+    var scroller = html('div', 'rc-scroll', wrap);
+    var svg = el('svg', { viewBox: '0 0 ' + svgW + ' ' + H, width: svgW, height: H, class: 'rc-col-svg', role: 'img', 'aria-label': cfg.title || 'Column chart' }, scroller);
+
+    for (var g = 0; g <= 5; g++) {
+      var v = max / 5 * g, y = m.t + ih - ih * g / 5;
+      el('line', { x1: 0, x2: svgW, y1: y, y2: y, class: g === 0 ? 'rc-axis' : 'rc-grid' }, svg);
+      var lab = el('text', { x: AXIS_W - 8, y: y + 4, 'text-anchor': 'end', class: 'rc-tick' }, yAxis);
+      lab.textContent = v >= 1000 ? Number((v / 1000).toFixed(1)) + 'k' : Number(v.toFixed(2));
+    }
+
+    var bw = Math.min(Math.max(slot * 0.62, 3), 56);
+    var every = printing ? Math.ceil(items.length / Math.max(Math.floor(avail / 40), 1)) : 1;   // only thin out labels when printing
     items.forEach(function (it, i) {
       var val = Number(it[cfg.valueKey]), h = max > 0 ? val / max * ih : 0;
-      var x = m.l + slot * i + (slot - bw) / 2, y = m.t + ih - h;
-      var hit = el('rect', { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: 'transparent', class: 'rc-hit' }, svg);
+      var x = slot * i + (slot - bw) / 2, y = m.t + ih - h;
+      var hit = el('rect', { x: slot * i, y: m.t, width: slot, height: ih, fill: 'transparent', class: 'rc-hit' }, svg);
       var bar = el('rect', { x: x, y: y, width: bw, height: Math.max(h, val > 0 ? 1.5 : 0), rx: Math.min(4, bw / 2), class: 'rc-bar' }, svg);
       if (i % every === 0) {
         var t = el('text', { x: x + bw / 2, y: m.t + ih + 16, 'text-anchor': 'middle', class: 'rc-tick' }, svg);
@@ -177,31 +194,33 @@
       }
       bindTip(hit, it, cfg.tip, function () { bar.classList.add('on'); }, function () { bar.classList.remove('on'); });
     });
-    var xt = el('text', { x: m.l + iw / 2, y: H - 8, 'text-anchor': 'middle', class: 'rc-axis-title' }, svg);
-    xt.textContent = cfg.xTitle || 'Date';
+
+    html('p', 'rc-xtitle', host, cfg.xTitle || 'Date');
   }
 
   var TYPES = { donut: donut, hbars: hbars, columns: columns };
 
-  function render(host) {
+  function render(host, printing) {
     var cfg;
     try { cfg = JSON.parse(host.getAttribute('data-config') || '{}'); } catch (e) { return; }
     host.innerHTML = '';
-    (TYPES[host.getAttribute('data-chart')] || function () {})(host, cfg);
+    (TYPES[host.getAttribute('data-chart')] || function () {})(host, cfg, printing);
+  }
+  function renderColumns(printing) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chart="columns"]'), function (host) {
+      host.classList.toggle('rc-print', !!printing);
+      render(host, printing);
+    });
   }
   function init() {
-    var hosts = document.querySelectorAll('[data-chart]');
-    Array.prototype.forEach.call(hosts, render);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chart]'), function (host) { render(host, false); });
     var timer;
-    window.addEventListener('resize', function () {   // 直式長條圖要依寬度重畫
+    window.addEventListener('resize', function () {   // column slots depend on the width
       clearTimeout(timer);
-      timer = setTimeout(function () {
-        Array.prototype.forEach.call(document.querySelectorAll('[data-chart="columns"]'), render);
-      }, 150);
+      timer = setTimeout(function () { renderColumns(false); }, 150);
     });
-    window.addEventListener('beforeprint', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('[data-chart="columns"]'), render);
-    });
+    window.addEventListener('beforeprint', function () { renderColumns(true); });
+    window.addEventListener('afterprint',  function () { renderColumns(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

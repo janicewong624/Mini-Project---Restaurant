@@ -10,7 +10,7 @@ $r       = $service->sales($range, $_GET['group'] ?? '');
 $t       = $r['totals'];
 $group   = $r['group'];
 
-// 圖表資料：x 軸標籤依 Day / Month / Year 不同
+// Chart data: the x-axis label depends on Day / Month / Year
 $cols = [];
 foreach ($r['byPeriod'] as $p) {
     if ($group === 'year')       { $full = $p['period'];                                      $short = $p['period']; }
@@ -31,13 +31,12 @@ include __DIR__ . '/../includes/order_head.php';
 
 <div class="ob-pagehead">
     <h1 class="page-title">Sales Report</h1>
-    <?php include __DIR__ . '/../includes/report_links.php'; ?>
+    <a href="index.php" class="rp-back no-print"><span aria-hidden="true">&larr;</span> Back</a>
 </div>
 
 <?php include __DIR__ . '/../includes/report_filter.php'; ?>
 <?php include __DIR__ . '/../includes/report_printhead.php'; ?>
 
-<!-- 1. 數據卡片 -->
 <div class="ob-stats rp-stats-5">
     <div class="ob-stat"><small>Gross Sales</small><strong><?= $e(rm($t['gross'])) ?></strong></div>
     <div class="ob-stat"><small>Nett Sales</small><strong><?= $e(rm($t['nett'])) ?></strong></div>
@@ -46,7 +45,6 @@ include __DIR__ . '/../includes/order_head.php';
     <div class="ob-stat"><small>Average Order Value</small><strong><?= $e(rm($t['average'])) ?></strong></div>
 </div>
 
-<!-- 2. Sales by Day / Month / Year -->
 <section class="rp-card rp-full">
     <h2>Sales by <?= $e($groupName) ?></h2>
     <p class="rp-note">Gross sales per <?= strtolower($e($groupName)) ?>.</p>
@@ -60,7 +58,6 @@ include __DIR__ . '/../includes/order_head.php';
     ]) ?>></div>
 </section>
 
-<!-- 3. Payment method -->
 <section class="rp-card rp-full">
     <h2>Payment Method</h2>
     <p class="rp-note">Share of gross sales (amount paid) by payment method.</p>

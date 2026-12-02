@@ -1,9 +1,15 @@
 <?php
+/**
+ * Receives the quantities posted from the Menu page.
+ *   POST -> validate, store in the cart, go to Order Summary (guests log in first; the cart is kept)
+ *   GET  -> back to Menu
+ */
 if (session_status() === PHP_SESSION_NONE) session_start();
 require_once __DIR__ . '/../../Business/OrderService.php';
 
 $menuUrl = '../Menu/index.php';
 
+// Guest: keep the cart, then ask them to log in
 if (empty($_SESSION['userID'])) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $service = new OrderService();
@@ -13,7 +19,7 @@ if (empty($_SESSION['userID'])) {
             header("Location: $menuUrl");
             exit;
         }
-        $_SESSION['cart'] = $cart;                        
+        $_SESSION['cart'] = $cart;
     }
     $_SESSION['after_login']  = 'Presentation/Order/order_summary.php';
     $_SESSION['login_notice'] = 'Please log in to place your order. Your selection has been saved.';
@@ -21,6 +27,7 @@ if (empty($_SESSION['userID'])) {
     exit;
 }
 
+// Logged-in customer
 require_once __DIR__ . '/../includes/order_guard.php';
 $user = guard_customer();
 

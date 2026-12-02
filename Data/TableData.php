@@ -24,7 +24,7 @@ class TableData {
         return $stmt->fetch() ?: null;
     }
 
-    /** 用桌號找桌子；編輯時可排除自己（檢查桌號有沒有重複） */
+    /** Finds a table by number; pass $excludeID when editing to ignore the table itself (duplicate check). */
     public function findByNumber(string $number, ?string $excludeID = null): ?array {
         $sql = "SELECT * FROM restaurant_table WHERE tableNumber = ?";
         $params = [$number];
@@ -58,7 +58,7 @@ class TableData {
         return $stmt->execute([$id]);
     }
 
-    /** 這張桌子被多少張訂單用過（有訂單紀錄就不能刪除） */
+    /** Number of orders that used this table (a table with order records cannot be deleted). */
     public function countOrders(string $id): int {
         $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM orders WHERE tableID = ?");
         $stmt->execute([$id]);
@@ -66,10 +66,9 @@ class TableData {
     }
 
     /**
-     * 依「進行中的內用訂單」自動更新桌子狀態：
-     * 有 Pending 的 Dine-in 訂單 -> Occupied，沒有 -> Available。
-     * 所有桌子都依訂單自動更新（沒有手動狀態）。
-     * 這樣 Member A 的付款功能把訂單改成 Completed 後，桌子也會自動空出來。
+     * Derives every table's status from its active dine-in orders:
+     * a Pending Dine-in order -> Occupied, otherwise Available.
+     * So a table frees up automatically once its order is Completed or Cancelled.
      */
     public function syncStatuses(): void {
         $this->pdo->exec(

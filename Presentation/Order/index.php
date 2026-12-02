@@ -1,5 +1,5 @@
 <?php
-// index.php 的「My Orders」/「Orders」連結（presentation/order/）會進到這裡 -> 依角色轉到對應頁面
+// Entry point for /Order/: send each role to its own order page.
 require_once __DIR__ . '/../includes/order_guard.php';
 $user = guard_any();
 

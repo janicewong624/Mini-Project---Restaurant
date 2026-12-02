@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../data/ReceiptData.php';
+require_once __DIR__ . '/../Data/ReceiptData.php';
 require_once __DIR__ . '/MailService.php';
 
 class ReceiptService {
@@ -22,11 +22,13 @@ class ReceiptService {
         }
     }
 
-    public function view(string $paymentID, string $type): ?array {
+    public function view(string $paymentID, string $type, ?string $onlyUserID = null): ?array {
         if (!in_array($type, ['Original', 'Duplicate'], true)) $type = 'Original';
         $receipt = $this->data->findByPayment($paymentID, $type);
         $header  = $this->data->getHeader($paymentID);
         if (!$receipt || !$header) return null;
+        // Customers may only open their own receipts
+        if ($onlyUserID !== null && (string)$header['userID'] !== $onlyUserID) return null;
         return [
             'receipt' => $receipt,
             'header'  => $header,

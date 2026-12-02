@@ -1,10 +1,10 @@
 <?php
 /**
- * 提示訊息彈窗：訊息會蓋在畫面中間，按 OK 才能繼續操作。
- * 用法：$modalMsg = order_flash_get(); ... include 'flash_modal.php';（要在 header.php 之後）
+ * Centered message dialog; the user must press OK to continue.
+ * Usage: $modalMsg = order_flash_get(); ... include 'flash_modal.php'; (after header.php)
  *
- * @var string  $modalMsg  要顯示的訊息（空字串就什麼都不顯示）
- * @var Closure $e         htmlspecialchars 的簡寫
+ * @var string  $modalMsg  message to show (empty string shows nothing)
+ * @var Closure $e         htmlspecialchars shortcut
  */
 $modalMsg  = $modalMsg ?? '';
 $modalKind = ($GLOBALS['order_flash_kind'] ?? 'success') === 'error' ? 'error' : 'success';

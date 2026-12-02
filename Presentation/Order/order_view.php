@@ -5,13 +5,13 @@ require_once __DIR__ . '/../../Business/OrderService.php';
 
 $isAdmin = $user['role'] === 'Administrator';
 $id      = $_GET['id'] ?? '';
-// 顧客的訂單詳情現在是 My Orders 裡面展開的那一列，不再有獨立頁面
+// Customers see order details inline on My Orders
 if (!$isAdmin) {
     header('Location: my_orders.php?open=' . urlencode($id));
     exit;
 }
 $service = new OrderService();
-// 顧客只能看自己的訂單；admin 可以看全部
+// Customers can only open their own orders; admins can open any
 $detail  = $service->getDetail($id, $isAdmin ? null : $user['userID']);
 $flash   = order_flash_get();
 
@@ -23,7 +23,7 @@ $o     = $detail['order'];
 $items = $detail['items'];
 $status = $o['orderStatus'];
 $backUrl = order_back_url('order_list.php');
-$here    = 'order_view.php?id=' . urlencode($id) . '&back=' . urlencode($backUrl);  
+$here    = 'order_view.php?id=' . urlencode($id) . '&back=' . urlencode($backUrl);
 
 $pageTitle = 'Order ' . $o['orderID'];
 $bodyClass = 'feedback-page order-page list-page';

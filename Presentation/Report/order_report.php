@@ -19,7 +19,7 @@ include __DIR__ . '/../includes/order_head.php';
 
 <div class="ob-pagehead">
     <h1 class="page-title">Order Report</h1>
-    <?php include __DIR__ . '/../includes/report_links.php'; ?>
+    <a href="index.php" class="rp-back no-print"><span aria-hidden="true">&larr;</span> Back</a>
 </div>
 
 <?php include __DIR__ . '/../includes/report_filter.php'; ?>

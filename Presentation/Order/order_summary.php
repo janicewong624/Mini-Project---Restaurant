@@ -15,7 +15,7 @@ if (!$cart) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // 顧客在這裡修改數量（填 0 = 移除這個項目）
+    // Quantity edits (0 removes the item)
     [$newCart, $errors] = $service->normalizeQuantities($_POST['qty'] ?? []);
     if (!$errors) {
         if (!$newCart) {
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['cart'] = $cart = $newCart;
 
         if (($_POST['action'] ?? '') === 'order') {
-            header("Location: order_type.php");   
+            header("Location: order_type.php");
             exit;
         }
         $notice = "Your order has been updated.";
@@ -94,7 +94,7 @@ include __DIR__ . '/../includes/order_head.php';
 </form>
 
 <script>
-// 按 + / − 時，小計和總額馬上跟著變（不需要按任何更新按鈕）
+// Update line subtotals and the grand total as soon as a quantity changes
 const MAX_QTY = <?= OrderService::MAX_QTY ?>;
 const grand = document.getElementById('grandTotal');
 function recalc() {

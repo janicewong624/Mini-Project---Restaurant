@@ -13,7 +13,7 @@ $script  = strtolower(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''));
 $curPage = basename($script, '.php');
 $curDir  = preg_match('#/presentation/([^/]+)/#', $script, $m) ? $m[1] : 'home';
 $navCurrent = $curDir;
-if ($curDir === 'receipt') $navCurrent = 'payment';
+if ($curDir === 'receipt') $navCurrent = $role === 'Administrator' ? 'payment' : 'order';
 if ($curDir === 'auth')  $navCurrent = $curPage === 'register' ? 'register' : '';
 if ($curDir === 'order' && $role !== 'Administrator' && in_array($curPage, ['order_menu', 'order_summary', 'order_type'], true)) {
     $navCurrent = 'menu';          
@@ -42,7 +42,7 @@ $navA = fn(string $key): string => $navCurrent === $key ? ' class="active" aria-
                 <a href="<?= $base ?>presentation/feedback/feedback_add.php"<?= $navA('feedback') ?>>Feedback</a>
                 <a href="<?= $base ?>presentation/about/"<?= $navA('about') ?>>About</a>
                 <a href="<?= $base ?>presentation/profile/"<?= $navA('profile') ?> title="Profile">👤 <?= $e($name) ?></a>
-                <a href="<?= $base ?>presentation/auth/logout.php" class="btn-nav">Logout</a>
+                <a href="<?= $base ?>presentation/auth/logout.php" class="btn-nav js-logout">Logout</a>
 
             <?php elseif ($role === 'Administrator'): ?>
                 <a href="<?= $base ?>presentation/dashboard/"<?= $navA('dashboard') ?>>Dashboard</a>
@@ -53,7 +53,7 @@ $navA = fn(string $key): string => $navCurrent === $key ? ' class="active" aria-
                 <a href="<?= $base ?>presentation/menu/"<?= $navA('menu') ?>>Menu</a>
                 <a href="<?= $base ?>presentation/feedback/feedback_list.php"<?= $navA('feedback') ?>>Feedback</a>
                 <a href="<?= $base ?>presentation/payment/payment_list.php"<?= $navA('payment') ?> title="Payments">💳 Payment</a>
-                <a href="<?= $base ?>presentation/auth/logout.php" class="btn-nav">Logout</a>
+                <a href="<?= $base ?>presentation/auth/logout.php" class="btn-nav js-logout">Logout</a>
 
             <?php else: ?>
                 <a href="<?= $base ?>presentation/menu/"<?= $navA('menu') ?>>Menu</a>
@@ -65,3 +65,36 @@ $navA = fn(string $key): string => $navCurrent === $key ? ' class="active" aria-
         </div>
     </div>
 </nav>
+<script>
+// Logout confirmation: a dialog in the centre of the screen instead of the browser's confirm box
+(function () {
+    var links = document.querySelectorAll('.js-logout');
+    if (!links.length) return;
+    var box = null, url = '';
+    function build() {
+        box = document.createElement('div');
+        box.className = 'lo-modal';
+        box.hidden = true;
+        box.setAttribute('role', 'alertdialog');
+        box.setAttribute('aria-modal', 'true');
+        box.innerHTML = '<div class="lo-box"><p>Are you sure you want to log out?</p>' +
+            '<div class="lo-actions"><button type="button" class="btn btn-secondary btn-sm" data-no>Cancel</button>' +
+            '<button type="button" class="btn btn-gold btn-sm" data-yes>Log out</button></div></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', function (ev) { if (ev.target === box || ev.target.hasAttribute('data-no')) close(); });
+        box.querySelector('[data-yes]').addEventListener('click', function () { location.href = url; });
+    }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    function close() { box.hidden = true; document.removeEventListener('keydown', onKey); }
+    links.forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            url = a.href;
+            if (!box) build();
+            box.hidden = false;
+            document.addEventListener('keydown', onKey);
+            box.querySelector('[data-yes]').focus();
+        });
+    });
+})();
+</script>

@@ -31,7 +31,7 @@ class ReceiptData {
     public function getHeader(string $paymentID): ?array {
         $stmt = $this->pdo->prepare(
             "SELECT p.paymentID, p.paymentAmount, p.paymentMethod, p.onlineType, p.paymentDate, p.paymentStatus,p.serviceCharge, p.sst,
-                    o.orderID, o.orderType, u.full_name AS customerName, u.email AS customerEmail, t.tableNumber
+                    o.orderID, o.orderType, o.userID, u.full_name AS customerName, u.email AS customerEmail, t.tableNumber
              FROM payment p
              JOIN orders o ON p.orderID = o.orderID
              JOIN users u ON o.userID = u.id

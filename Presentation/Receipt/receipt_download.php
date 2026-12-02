@@ -1,11 +1,13 @@
 <?php
 session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
-requireRole('Administrator');
-require_once __DIR__ . '/../../business/ReceiptService.php';
+if (empty($_SESSION['userID'])) { header('Location: ../auth/login.php'); exit; }
+$isAdmin = ($_SESSION['role'] ?? '') === 'Administrator';
+if (!$isAdmin && ($_SESSION['role'] ?? '') !== 'Customer') { http_response_code(403); exit('Access denied.'); }
+require_once __DIR__ . '/../../Business/ReceiptService.php';
 
 $svc  = new ReceiptService();
-$data = $svc->view($_GET['id'] ?? '', $_GET['type'] ?? 'Original');
+$data = $svc->view($_GET['id'] ?? '', $isAdmin ? ($_GET['type'] ?? 'Original') : 'Original', $isAdmin ? null : (string)$_SESSION['userID']);
 if (!$data) { http_response_code(404); exit('Receipt not found.'); }
 
 $name = 'receipt_' . preg_replace('/[^A-Za-z0-9_-]/', '', $data['header']['paymentID']) . '.html';

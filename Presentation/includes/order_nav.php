@@ -1,10 +1,9 @@
 <?php
 /**
- * 只剩「開發模式」黃色提示條（ORDER_DEV_MODE = true 時才會出現）。
- * 頁面頂部的小導覽列已經移除。
+ * Yellow dev-mode banner, shown only while ORDER_DEV_MODE is true.
  *
- * @var Closure     $e     htmlspecialchars 的簡寫（header.php 定義的）
- * @var string|null $role  Customer / Administrator / null（header.php 定義的）
+ * @var Closure     $e     htmlspecialchars shortcut (set in header.php)
+ * @var string|null $role  Customer / Administrator / null (set in header.php)
  */
 ?>
 <?php if (!empty($_SESSION['_dev'])): ?>

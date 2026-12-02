@@ -1,12 +1,12 @@
 <?php
 /**
- * 列印時才會出現的報表抬頭：餐廳名稱、報表名稱、日期範圍、列印時間。
- * （螢幕上看不到，見 order.css 的 .print-only）
+ * Report heading that only appears when printing: restaurant, report name, period, print time.
+ * (hidden on screen, see .print-only in order.css)
  *
- * @var Closure $e            htmlspecialchars 的簡寫
+ * @var Closure $e
  * @var string  $restaurantName
- * @var string  $reportTitle  報表名稱
- * @var array   $range        ReportService::resolveRange() 的結果
+ * @var string  $reportTitle
+ * @var array   $range  result of ReportService::resolveRange()
  */
 ?>
 <div class="print-only print-head">

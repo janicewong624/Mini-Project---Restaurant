@@ -1,22 +1,26 @@
 <?php
 session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
-requireRole('Administrator');
-require_once __DIR__ . '/../../business/ReceiptService.php';
+if (empty($_SESSION['userID'])) { header('Location: ../auth/login.php'); exit; }
+$isAdmin = ($_SESSION['role'] ?? '') === 'Administrator';
+if (!$isAdmin && ($_SESSION['role'] ?? '') !== 'Customer') { http_response_code(403); exit('Access denied.'); }
+$ownerOnly = $isAdmin ? null : (string)$_SESSION['userID'];
+require_once __DIR__ . '/../../Business/ReceiptService.php';
 
 $id   = $_GET['id'] ?? '';
-$type = $_GET['type'] ?? 'Original';
+$type = $isAdmin ? ($_GET['type'] ?? 'Original') : 'Original';   // customers only get the Customer Copy
 
 $mailMsg = ''; $mailOk = false;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
+if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
     $r = (new ReceiptService())->emailToCustomer($id);
     $mailOk  = $r['success'];
     $mailMsg = $mailOk ? 'Receipt has been emailed to the customer.' : ($r['error'] ?? 'Failed to send.');
 }
 
-$data = (new ReceiptService())->view($id, $type);
+$data = (new ReceiptService())->view($id, $type, $ownerOnly);
 if ($data === null) {
-    exit("Receipt not found. <a href='../payment/payment_list.php'>Back</a>");
+    $backUrl = $isAdmin ? '../Payment/payment_list.php' : '../Order/my_orders.php';
+    exit("Receipt not found. <a href='" . $backUrl . "'>Back</a>");
 }
 $h      = $data['header'];
 $type   = $data['type'];
@@ -37,10 +41,12 @@ include __DIR__ . '/../includes/header.php';
     </div>
 <?php endif; ?>
 
+<?php if ($isAdmin): ?>
 <div class="receipt-tabs no-print">
     <a href="?id=<?= urlencode($id) ?>&type=Original"  class="<?= $type === 'Original'  ? 'active' : '' ?>">Customer Copy (Original)</a>
     <a href="?id=<?= urlencode($id) ?>&type=Duplicate" class="<?= $type === 'Duplicate' ? 'active' : '' ?>">Restaurant Copy (Duplicate)</a>
 </div>
+<?php endif; ?>
 
 <div class="receipt">
     <?php if ($voided): ?><div class="receipt-void">VOIDED</div><?php endif; ?>
@@ -79,12 +85,16 @@ include __DIR__ . '/../includes/header.php';
 <div class="no-print" style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;">
     <button onclick="window.print()" class="btn btn-gold btn-sm">Print</button>
     <a href="receipt_download.php?id=<?= urlencode($id) ?>&type=<?= urlencode($type) ?>" class="btn btn-gold btn-sm">Download</a>
-    <?php if (!$voided): ?>
+    <?php if ($isAdmin && !$voided): ?>
         <form method="post" style="margin:0;">
             <button type="submit" name="send_email" class="btn btn-gold btn-sm">Email to Customer</button>
         </form>
     <?php endif; ?>
-    <a href="../payment/payment_list.php" class="btn btn-secondary btn-sm">Back to Payments</a>
+    <?php if ($isAdmin): ?>
+        <a href="../Payment/payment_list.php" class="btn btn-secondary btn-sm">Back to Payments</a>
+    <?php else: ?>
+        <a href="../Order/my_orders.php" class="btn btn-secondary btn-sm">Back to My Orders</a>
+    <?php endif; ?>
 </div>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

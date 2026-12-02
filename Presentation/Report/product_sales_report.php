@@ -20,12 +20,13 @@ include __DIR__ . '/../includes/order_head.php';
 
 <div class="ob-pagehead">
     <h1 class="page-title">Product Sales Report</h1>
-    <?php include __DIR__ . '/../includes/report_links.php'; ?>
+    <a href="index.php" class="rp-back no-print"><span aria-hidden="true">&larr;</span> Back</a>
 </div>
 
 <?php include __DIR__ . '/../includes/report_filter.php'; ?>
 <?php include __DIR__ . '/../includes/report_printhead.php'; ?>
 
+<div class="ob-scroll" style="--ob-offset: 300px;">
 <table class="table-clean rp-table" id="rpTable">
     <thead>
         <tr>
@@ -55,10 +56,11 @@ include __DIR__ . '/../includes/order_head.php';
         </tr>
     </tfoot>
 </table>
+</div>
 <p class="tax-note rp-foot">Gross = total incl. 10% service charge and 6% SST. Nett = menu price total (excl. service charge and SST).</p>
 
 <script>
-// 搜尋：邊打字邊篩選，合計跟著更新（列印時只會印出目前看到的列）
+// Live search: filter rows as you type and update the totals (print shows only the visible rows)
 (function () {
     var input = document.getElementById('rpSearch');
     var rows  = Array.prototype.slice.call(document.querySelectorAll('#rpTable tbody tr[data-text]'));

@@ -23,6 +23,7 @@ include __DIR__ . '/../includes/order_head.php';
     <a href="table_add.php" class="btn btn-gold btn-sm">+ Add Table</a>
 </div>
 
+<div class="ob-scroll" style="--ob-offset: 340px;">
 <table class="table-clean">
     <thead>
         <tr>
@@ -48,6 +49,7 @@ include __DIR__ . '/../includes/order_head.php';
     <?php endforeach; ?>
     </tbody>
 </table>
+</div>
 
 <script>
 (function () {

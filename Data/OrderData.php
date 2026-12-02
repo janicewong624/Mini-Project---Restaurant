@@ -12,7 +12,7 @@ class OrderData {
     public function commit(): void   { $this->pdo->commit(); }
     public function rollBack(): void { if ($this->pdo->inTransaction()) $this->pdo->rollBack(); }
 
-    // ---------- 菜單 / 顧客 / 桌子（只讀，不改 Member C 的資料） ----------
+    // ---------- Menu / customers / tables (read-only) ----------
 
     public function getMenuItems(): array {
         return $this->pdo->query(
@@ -34,7 +34,7 @@ class OrderData {
         return $out;
     }
 
-    /** 顧客清單（不選 password） */
+    /** Customer list (password is not selected). */
     public function getCustomers(): array {
         return $this->pdo->query(
             "SELECT id AS userID, full_name AS name, email, phone AS contactNumber
@@ -54,7 +54,7 @@ class OrderData {
         return $stmt->fetch() ?: null;
     }
 
-    /** 這張桌子上有沒有「別的顧客」進行中的內用訂單 */
+    /** Whether another customer has a Pending dine-in order on this table. */
     public function tableInUseByOthers(string $tableID, string $userID): bool {
         $stmt = $this->pdo->prepare(
             "SELECT COUNT(*) FROM orders
@@ -64,7 +64,7 @@ class OrderData {
         return $stmt->fetchColumn() > 0;
     }
 
-    /** 這位顧客目前進行中的內用桌號（用來讓他加點餐時直接沿用同一桌） */
+    /** Tables this customer currently has a Pending dine-in order on (reused when adding items). */
     public function findMyActiveTableNumbers(string $userID): array {
         $stmt = $this->pdo->prepare(
             "SELECT DISTINCT t.tableNumber
@@ -75,7 +75,7 @@ class OrderData {
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    /** 這位顧客「進行中、還沒付款」的內用訂單（可以往裡面加點餐） */
+    /** This customer's open, unpaid dine-in orders (items can be added to them). */
     public function findMyOpenDineInOrders(string $userID): array {
         $stmt = $this->pdo->prepare(
             "SELECT o.orderID, o.totalAmount, t.tableNumber
@@ -95,10 +95,10 @@ class OrderData {
         $stmt->execute([$qty, $subtotal, $orderItemID]);
     }
 
-    // ---------- 訂單 ----------
+    // ---------- Orders ----------
 
     private function orderSelect(): string {
-        // 外送/外帶訂單沒有桌子 -> 用 LEFT JOIN，不要用 INNER JOIN
+        // Takeaway orders have no table, so use LEFT JOIN
         return "SELECT o.orderID, o.userID, u.full_name AS customerName, o.tableID, t.tableNumber,
                        o.orderDate, o.orderType, o.totalAmount, o.orderStatus,
                        p.paymentID, p.paymentStatus, p.paymentMethod
@@ -133,7 +133,7 @@ class OrderData {
         return $stmt->fetchAll();
     }
 
-    /** @param array{status?:string,type?:string,from?:string,toExclusive?:string} $f  日期格式 Y-m-d；toExclusive = 結束日的隔天 */
+    /** @param array{status?:string,type?:string,from?:string,toExclusive?:string} $f  dates are Y-m-d; toExclusive = the day after the end date */
     public function findAll(array $f = []): array {
         $where = [];
         $params = [];
@@ -178,7 +178,7 @@ class OrderData {
         $stmt->execute([$id]);
     }
 
-    // ---------- 訂單明細 ----------
+    // ---------- Order items ----------
 
     public function insertItem(string $orderID, string $menuItemID, int $qty, float $unitPrice, float $subtotal): string {
         $id = Database::generateID($this->pdo, 'orderitem', 'orderItemID', 'OI', 4);
@@ -195,12 +195,12 @@ class OrderData {
         $stmt->execute([$orderID]);
     }
 
-    // ---------- 付款（只處理「還沒付款」的 Pending 付款；真正收款是 Member A 的功能） ----------
+    // ---------- Payments (only Pending ones; actual payment is handled by the payment module) ----------
 
     /**
-     * 下單時先建立一筆 Pending 付款（Member A 的 PaymentService 會用 completePending 完成它）。
-     * 如果 payment 表不允許這樣新增（例如 paymentMethod 不能是 NULL），就略過，
-     * 付款功能仍然可以在收款時自己新增一筆，不影響下單。
+     * Creates a Pending payment when the order is placed (PaymentService completes it later).
+     * If the payment table rejects it (e.g. paymentMethod NOT NULL) it is skipped; the payment
+     * module can still insert its own row when payment is taken, so ordering is not affected.
      */
     public function insertPendingPayment(string $orderID, float $amount): void {
         try {
@@ -211,7 +211,7 @@ class OrderData {
             );
             $stmt->execute([$id, $orderID, $amount]);
         } catch (Throwable $ex) {
-            // 略過：見上面說明
+            // skipped on purpose, see above
         }
     }
 
@@ -229,7 +229,7 @@ class OrderData {
         $stmt->execute([$orderID]);
     }
 
-    /** 這張訂單的付款有沒有收據（有收據 = 有正式紀錄，不能刪除訂單） */
+    /** Number of receipts for this order's payments (a receipt is an official record, so the order cannot be deleted). */
     public function countReceipts(string $orderID): int {
         $stmt = $this->pdo->prepare(
             "SELECT COUNT(*) FROM receipt r JOIN payment p ON r.paymentID = p.paymentID WHERE p.orderID = ?"

@@ -2,13 +2,13 @@
 require_once __DIR__ . '/Database.php';
 
 /**
- * 報表用的查詢（只讀）。日期範圍一律是 [from 00:00, toExclusive 00:00)。
- * - Order Report / Dashboard 的訂單數以「訂單日期 orderDate」為準
- * - Sales / Product / Dashboard 的金額以「付款日期 paymentDate」為準，而且只算 paymentStatus = 'Completed'（已收款）
+ * Read-only report queries. Date ranges are always [from 00:00, toExclusive 00:00).
+ * - Order Report / Dashboard count orders by orderDate.
+ * - Sales / Product / Dashboard amounts use paymentDate and only count paymentStatus = 'Completed'.
  *
- * 金額定義（和 PaymentService / 收據一致）：
- *   gross = paymentAmount（含 10% service charge 和 6% SST 的總額）
- *   nett  = gross - serviceCharge - sst（也就是菜單小計）
+ * Amounts (same as PaymentService and the receipt):
+ *   gross = paymentAmount (includes 10% service charge and 6% SST)
+ *   nett  = gross - serviceCharge - sst (the menu subtotal)
  */
 class ReportData {
     private PDO $pdo;
@@ -27,7 +27,7 @@ class ReportData {
         return [$from . ' 00:00:00', $to . ' 00:00:00'];
     }
 
-    // ===================== Orders（Dashboard / Order Report） =====================
+    // ===================== Orders (Dashboard / Order Report) =====================
 
     public function orderTotals(string $from, string $to): array {
         $rows = $this->rows(
@@ -42,7 +42,7 @@ class ReportData {
         return $rows[0];
     }
 
-    /** 各種訂單類型（Dine-in / Takeaway）的訂單數 */
+    /** Order count per order type (Dine-in / Takeaway). */
     public function ordersByType(string $from, string $to): array {
         return $this->rows(
             "SELECT orderType AS label, COUNT(*) AS qty
@@ -72,7 +72,7 @@ class ReportData {
         return $rows[0];
     }
 
-    /** 依日 / 月 / 年統計 gross sales。$group 只接受 day / month / year（不是使用者字串直接放進 SQL） */
+    /** Gross sales per day / month / year. $group is whitelisted, so user input never reaches the SQL. */
     public function salesByPeriod(string $from, string $to, string $group): array {
         if ($group === 'year')      $expr = "DATE_FORMAT(p.paymentDate, '%Y')";
         elseif ($group === 'month') $expr = "DATE_FORMAT(p.paymentDate, '%Y-%m')";
@@ -88,7 +88,7 @@ class ReportData {
         );
     }
 
-    /** 付款方式：Cash / TNG eWallet / Credit/Debit Card（網上付款用 onlineType 細分） */
+    /** Payment methods: Cash / TNG eWallet / Credit/Debit Card (online payments are split by onlineType). */
     public function salesByMethod(string $from, string $to): array {
         return $this->rows(
             "SELECT CASE WHEN p.paymentMethod = 'Online Payment' AND p.onlineType IS NOT NULL AND p.onlineType <> ''
@@ -102,9 +102,9 @@ class ReportData {
         );
     }
 
-    // ===================== Categories / Items（只算已收款） =====================
+    // ===================== Categories / Items (paid only) =====================
 
-    /** 每個 category：賣出數量、菜單小計（nett） */
+    /** Per category: quantity sold and menu subtotal (nett). */
     public function salesByCategory(string $from, string $to): array {
         return $this->rows(
             "SELECT COALESCE(NULLIF(m.category, ''), 'Others') AS label,
@@ -119,7 +119,7 @@ class ReportData {
         );
     }
 
-    /** 賣最多（數量）的菜 */
+    /** Best sellers by quantity. */
     public function topItems(string $from, string $to, int $limit = 5): array {
         return $this->rows(
             "SELECT m.foodName AS label, SUM(oi.quantity) AS qty, SUM(oi.subtotal) AS amount
@@ -134,7 +134,7 @@ class ReportData {
         );
     }
 
-    /** Product Sales Report：全部菜單項目（沒賣出也列出來，數量 0） */
+    /** Product Sales Report: every menu item, including unsold ones (quantity 0). */
     public function productSales(string $from, string $to): array {
         return $this->rows(
             "SELECT m.menuItemID, COALESCE(NULLIF(m.category, ''), 'Others') AS category, m.foodName,
