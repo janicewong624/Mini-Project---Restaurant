@@ -1,12 +1,13 @@
 <?php
 /**
- * 共用導覽列：header.php 和 index.php 都 include 這個檔案。要改導覽列只改這裡。
- *
- * @var string      $base            網站根路徑（header.php 算出來；index.php 是 ''）
+ * Shared navigation bar: Both header.php and index.php include this file.
+ * To modify the navigation bar, only edit this file.
+ * 
+ * @var string      $base            Website root path (calculated in header.php; '' in index.php)
  * @var string|null $role            Customer / Administrator / null
- * @var string      $name            使用者名稱
- * @var Closure     $e               htmlspecialchars 的簡寫
- * @var string      $restaurantName  餐廳名稱
+ * @var string      $name            User name
+ * @var Closure     $e               standard for htmlspecialchars
+ * @var string      $restaurantName  restaurant name
  */
 
 $script  = strtolower(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''));
