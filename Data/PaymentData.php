@@ -48,17 +48,17 @@ class PaymentData {
         return $stmt->fetch() ?: null;
     }
 
-    /** 還沒付款（沒有付款紀錄，或付款還是 Pending）且沒被取消的訂單 */
     public function getPayableOrders(): array {
         return $this->pdo->query(
-            "SELECT o.orderID, o.totalAmount, u.full_name AS name, t.tableNumber
-             FROM orders o
-             JOIN users u ON o.userID = u.id
-             LEFT JOIN restaurant_table t ON o.tableID = t.tableID
-             LEFT JOIN payment p ON p.orderID = o.orderID
-             WHERE o.orderStatus <> 'Cancelled'
-               AND (p.paymentID IS NULL OR p.paymentStatus = 'Pending')
-             ORDER BY o.orderID"
+            "SELECT o.orderID, o.totalAmount, u.full_name AS name, t.tableNumber,
+                    p.paymentMethod, p.onlineType
+            FROM orders o
+            JOIN users u ON o.userID = u.id
+            LEFT JOIN restaurant_table t ON o.tableID = t.tableID
+            LEFT JOIN payment p ON p.orderID = o.orderID
+            WHERE o.orderStatus <> 'Cancelled'
+                AND (p.paymentID IS NULL OR p.paymentStatus = 'Pending')
+            ORDER BY o.orderID"
         )->fetchAll();
     }
 

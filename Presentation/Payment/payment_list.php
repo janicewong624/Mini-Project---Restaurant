@@ -43,6 +43,9 @@ include __DIR__ . '/../includes/header.php';
             <td><span class="badge badge-<?= strtolower($e($p['paymentStatus'])) ?>"><?= $e($p['paymentStatus']) ?></span></td>
             <td>RM <?= number_format((float)$p['paymentAmount'], 2) ?></td>
             <td class="actions">
+                <?php if ($p['paymentStatus'] === 'Pending'): ?>
+                    <a class="link-edit" style="font-weight:800;" href="payment_add.php?orderID=<?= urlencode($p['orderID']) ?>">Take Payment</a>
+                <?php endif; ?>
                 <?php if ($p['paymentStatus'] === 'Completed'): ?>
                     <a class="link-edit" href="../Receipt/receipt_view.php?id=<?= urlencode($p['paymentID']) ?>">Receipt</a>
                 <?php endif; ?>

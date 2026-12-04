@@ -11,6 +11,15 @@ $orderID    = $_GET['orderID'] ?? '';
 $method     = '';
 $onlineType = '';
 
+// 從列表／Edit 帶過來：若這筆 Pending 付款已選過付款方式，預設帶入（仍可修改）
+if ($orderID !== '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $pending = $service->getPendingByOrder($orderID);
+    if ($pending) {
+        $method     = $pending['paymentMethod'] ?? '';
+        $onlineType = $pending['onlineType'] ?? '';
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $orderID    = $_POST['orderID'] ?? '';
     $method     = $_POST['method'] ?? '';
@@ -43,7 +52,10 @@ include __DIR__ . '/../includes/header.php';
             <select id="orderID" name="orderID" class="form-control">
                 <option value="">-- Select order --</option>
                 <?php foreach ($orders as $o): ?>
-                    <option value="<?= $e($o['orderID']) ?>" data-amount="<?= number_format((float)$o['totalAmount'], 2, '.', '') ?>"
+                    <option value="<?= $e($o['orderID']) ?>"
+                            data-amount="<?= number_format((float)$o['totalAmount'], 2, '.', '') ?>"
+                            data-method="<?= $e($o['paymentMethod'] ?? '') ?>"
+                            data-online="<?= $e($o['onlineType'] ?? '') ?>"
                         <?= $orderID === $o['orderID'] ? 'selected' : '' ?>>
                         <?= $e($o['orderID']) ?> · <?= $o['tableNumber'] !== null ? 'Table ' . $e($o['tableNumber']) : 'Takeaway' ?> · <?= $e($o['name']) ?>
                     </option>
@@ -87,7 +99,11 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-const sel = document.getElementById('orderID');
+const sel       = document.getElementById('orderID');
+const methodSel = document.getElementById('method');
+const onlineBox = document.getElementById('onlineBox');
+const onlineSel = document.getElementById('onlineType');
+
 function showAmount() {
     const g = parseFloat(sel.options[sel.selectedIndex].dataset.amount) || 0;
     const s = Math.round(g * 0.10 * 100) / 100;
@@ -97,17 +113,25 @@ function showAmount() {
     document.getElementById('gSst').textContent   = t.toFixed(2);
     document.getElementById('gNett').textContent  = (g + s + t).toFixed(2);
 }
-sel.addEventListener('change', showAmount); showAmount();
 
-const methodSel = document.getElementById('method'),
-      onlineBox = document.getElementById('onlineBox'),
-      onlineSel = document.getElementById('onlineType');
 function toggleOnline() {
     const on = methodSel.value === 'Online Payment';
     onlineBox.style.display = on ? 'block' : 'none';
     if (!on) onlineSel.value = '';
 }
-methodSel.addEventListener('change', toggleOnline); toggleOnline();
+
+// 換選訂單：更新金額，並帶入該訂單已選過的付款方式（可再修改）
+sel.addEventListener('change', () => {
+    showAmount();
+    const o = sel.options[sel.selectedIndex];
+    methodSel.value = o.dataset.method || '';
+    toggleOnline();
+    onlineSel.value = o.dataset.online || '';
+});
+methodSel.addEventListener('change', toggleOnline);
+
+showAmount();
+toggleOnline();
 </script>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

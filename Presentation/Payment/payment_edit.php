@@ -33,7 +33,8 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <h1 class="page-title">Edit Payment <?= $e($id) ?></h1>
-<p class="page-sub">Order <?= $e($payment['orderID']) ?> · <?= $e($payment['name']) ?> · RM <?= number_format((float)$payment['paymentAmount'], 2) ?></p>
+<p class="page-sub">Order <?= $e($payment['orderID']) ?> · <?= $e($payment['name']) ?> · RM <?= number_format((float)$payment['paymentAmount'], 2) ?>
+<?php if ($payment['paymentStatus'] === 'Pending'): ?><br>Status: Pending. Use "Take Payment" in the list to confirm payment received.<?php endif; ?></p>
 
 <div class="panel">
     <?php foreach ($errors as $err): ?><div class="alert alert-error"><?= $e($err) ?></div><?php endforeach; ?>

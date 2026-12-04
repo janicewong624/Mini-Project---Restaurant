@@ -109,4 +109,9 @@ class PaymentService {
     private function fail(string $msg): array {
         return ['success' => false, 'errors' => [$msg]];
     }
+
+    public function getPendingByOrder(string $orderID): ?array {
+        $p = $this->data->findByOrder($orderID);
+        return ($p && $p['paymentStatus'] === 'Pending') ? $p : null;
+    }
 }
