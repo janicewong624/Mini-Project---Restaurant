@@ -25,7 +25,7 @@ include __DIR__ . '/../includes/order_head.php';
 
 <?php $modalMsg = $flash; include __DIR__ . '/../includes/flash_modal.php'; ?>
 
-<form method="get" class="ob-filter no-print">
+<form method="get" class="ob-filter ob-filter-one no-print">
     <select name="status" class="form-control">
         <option value="">All status</option>
         <?php foreach (OrderService::STATUSES as $s): ?>

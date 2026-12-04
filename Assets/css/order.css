@@ -123,6 +123,14 @@
 .ob-filter .form-control { width: auto; min-width: 120px; padding: 8px 10px; }
 .ob-filter label { font-size: .8rem; font-weight: 700; color: var(--soft-green-dark); display: flex; flex-direction: column; gap: 2px; }
 .ob-filter .btn-sm { padding: 0 22px; height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; margin: 0; line-height: 1; white-space: nowrap; }   /* all buttons the same height as the inputs */
+/* Orders filter bar: keep everything (incl. + New Order) on ONE row by letting the fields shrink */
+.ob-filter-one { flex-wrap: nowrap; gap: 6px; padding: 8px 14px; }
+.ob-filter-one > select.form-control { flex: 1 1 auto; min-width: 0; }
+.ob-filter-one > label { flex: 1 1 auto; min-width: 0; }
+.ob-filter-one > label .form-control { width: 100%; min-width: 0; }
+.ob-filter-one .btn-sm { flex: 0 0 auto; padding: 0 16px; }
+.ob-filter-one .form-control { height: 44px; box-sizing: border-box; }
+.ob-filter-one .btn-secondary { margin-right: 24px; }
 .ob-filter .grow { flex: 1 1 200px; }
 .ob-filter .grow .form-control { width: 100%; }
 .ob-range { margin: 0; color: #1f1f1d; text-shadow: 0 0 8px rgba(250,247,242,.95); }
