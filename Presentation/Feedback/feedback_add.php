@@ -56,7 +56,7 @@ include __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="form-group">
-            <label class="field" for="comment">Comment</label>
+            <label class="field" for="comment">Comment(Optional)</label>
             <textarea id="comment" name="comment" class="form-control" maxlength="500"><?= $e($comment) ?></textarea>
         </div>
 
