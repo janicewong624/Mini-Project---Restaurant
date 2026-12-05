@@ -144,7 +144,7 @@ if ($canOrder) include __DIR__ . '/../includes/order_head.php';   // 載入 orde
 
         <?php if ($canOrder): ?><form method="post" action="../Order/order_menu.php" id="menuOrderForm"><?php endif; ?>
         <div class="menu-category-stage" id="menu-category-stage" tabindex="0"
-             aria-label="Menu categories. Swipe horizontally or use the arrow buttons to browse.">
+             aria-label="Menu categories. Scroll vertically, swipe horizontally, or use the arrow buttons to browse.">
         <?php foreach ($displayCategories as $index => $category): ?>
             <?php
             $categoryId = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $category));
@@ -152,7 +152,7 @@ if ($canOrder) include __DIR__ . '/../includes/order_head.php';   // 載入 orde
             ?>
             <section class="menu-category" id="<?= $e($categoryId) ?>"
                      data-category-name="<?= $e(strtolower($category)) ?>"
-                     data-category-index="<?= $index ?>"<?= $index !== $initialCategoryIndex ? ' hidden' : '' ?>>
+                     data-category-index="<?= $index ?>">
                 <header class="menu-category-header">
                     <div class="menu-category-icon"><?= $e($icons[$category] ?? '•') ?></div>
                     <div>
@@ -244,18 +244,28 @@ const menuItemCount = document.getElementById('menu-item-count');
 let availableCategoryIndexes = menuCategories.map((category, index) => index);
 let activeCategoryIndex = <?= $initialCategoryIndex ?>;
 
-const showCategory = (index, scrollTab = true) => {
+const siteNavbar = document.querySelector('.navbar');
+if (siteNavbar) {
+    const updateCategoryStickyOffset = () => {
+        document.documentElement.style.setProperty(
+            '--menu-category-sticky-top',
+            `${siteNavbar.offsetHeight}px`
+        );
+    };
+    updateCategoryStickyOffset();
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(updateCategoryStickyOffset).observe(siteNavbar);
+    } else {
+        window.addEventListener('resize', updateCategoryStickyOffset, { passive: true });
+    }
+}
+
+const showCategory = (index, scrollToCategory = false) => {
     activeCategoryIndex = index;
-    menuCategories.forEach((category, categoryIndex) => {
-        category.hidden = categoryIndex !== activeCategoryIndex;
-    });
 
     categoryTabs.forEach((tab, tabIndex) => {
         const active = tabIndex === activeCategoryIndex;
         tab.setAttribute('aria-current', active ? 'true' : 'false');
-        if (active && scrollTab) {
-            tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
     });
 
     const position = availableCategoryIndexes.indexOf(activeCategoryIndex);
@@ -264,20 +274,25 @@ const showCategory = (index, scrollTab = true) => {
     categoryCount.textContent = position < 0
         ? `0 / ${availableCategoryIndexes.length}`
         : `${position + 1} / ${availableCategoryIndexes.length}`;
+
+    if (scrollToCategory) {
+        menuCategories[activeCategoryIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        categoryTabs[activeCategoryIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
 };
 
 const moveCategory = (direction) => {
     const position = availableCategoryIndexes.indexOf(activeCategoryIndex);
     const nextPosition = Math.max(0, Math.min(availableCategoryIndexes.length - 1, position + direction));
     if (availableCategoryIndexes[nextPosition] !== undefined) {
-        showCategory(availableCategoryIndexes[nextPosition]);
+        showCategory(availableCategoryIndexes[nextPosition], true);
     }
 };
 
 categoryTabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
         if (availableCategoryIndexes.includes(index)) {
-            showCategory(index, false);
+            showCategory(index, true);
         }
     });
 });
@@ -297,6 +312,7 @@ menuSearch.addEventListener('input', () => {
     availableCategoryIndexes = [];
     menuCategories.forEach((category, index) => {
         const hasMatches = category.querySelectorAll('.menu-card:not([hidden])').length > 0;
+        category.hidden = query !== '' && !hasMatches;
         categoryTabs[index].hidden = query !== '' && !hasMatches;
         if (query === '' || hasMatches) {
             availableCategoryIndexes.push(index);
@@ -306,20 +322,41 @@ menuSearch.addEventListener('input', () => {
     noResults.hidden = visibleCount !== 0;
     menuItemCount.textContent = `${visibleCount} item${visibleCount === 1 ? '' : 's'}`;
     if (availableCategoryIndexes.length === 0) {
-        menuCategories.forEach(category => { category.hidden = true; });
         previousCategory.disabled = true;
         nextCategory.disabled = true;
         categoryCount.textContent = '0 / 0';
         return;
     }
-    if (!availableCategoryIndexes.includes(activeCategoryIndex)) {
+    const activeCategoryIsUnavailable = !availableCategoryIndexes.includes(activeCategoryIndex);
+    if (activeCategoryIsUnavailable) {
         activeCategoryIndex = availableCategoryIndexes[0];
     }
-    showCategory(activeCategoryIndex, false);
+    showCategory(activeCategoryIndex, activeCategoryIsUnavailable);
 });
 
+let scrollUpdateScheduled = false;
+const updateCategoryFromScroll = () => {
+    if (scrollUpdateScheduled) return;
+    scrollUpdateScheduled = true;
+    window.requestAnimationFrame(() => {
+        scrollUpdateScheduled = false;
+        const activationLine = window.innerHeight * 0.35;
+        let currentIndex = availableCategoryIndexes[0];
+        availableCategoryIndexes.forEach(index => {
+            if (menuCategories[index].getBoundingClientRect().top <= activationLine) {
+                currentIndex = index;
+            }
+        });
+        if (currentIndex !== undefined && currentIndex !== activeCategoryIndex) {
+            showCategory(currentIndex);
+        }
+    });
+};
+window.addEventListener('scroll', updateCategoryFromScroll, { passive: true });
+window.addEventListener('resize', updateCategoryFromScroll, { passive: true });
+
 categoryStage.addEventListener('keydown', (event) => {
-    if (event.target.tagName === 'INPUT') return;   // 在數量欄位裡用左右鍵不要換分類
+    if (event.target.tagName === 'INPUT') return;
     if (event.key === 'ArrowLeft') {
         moveCategory(-1);
     } else if (event.key === 'ArrowRight') {
@@ -344,7 +381,7 @@ categoryStage.addEventListener('touchend', (event) => {
     swipeStart = null;
 }, { passive: true });
 
-showCategory(activeCategoryIndex, false);
+showCategory(activeCategoryIndex);
 </script>
 
 <?php if ($canOrder): ?>

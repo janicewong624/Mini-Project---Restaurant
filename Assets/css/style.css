@@ -457,6 +457,9 @@ textarea.form-control { resize: none; height: 110px; }
 }
 .menu-search input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,169,79,.14); }
 .menu-category-navigation {
+  position: sticky;
+  top: var(--menu-category-sticky-top, 76px);
+  z-index: 40;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) 42px auto;
   align-items: center;
@@ -533,7 +536,7 @@ textarea.form-control { resize: none; height: 110px; }
   white-space: nowrap;
 }
 .menu-category {
-  scroll-margin-top: 24px;
+  scroll-margin-top: 100px;
   touch-action: pan-y;
   margin-bottom: 24px;
   padding: 24px;
