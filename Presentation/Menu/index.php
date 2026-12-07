@@ -198,7 +198,8 @@ if ($canOrder) include __DIR__ . '/../includes/order_head.php';   // 載入 orde
                                 <?php if ($isAdmin): ?>
                                     <div class="menu-card-actions">
                                         <a href="menu_edit.php?id=<?= rawurlencode((string)$item['menuItemID']) ?>">Edit</a>
-                                        <form method="post" action="menu_delete.php" onsubmit="return confirm('Delete this menu item?');">
+                                        <form class="menu-delete-form" method="post" action="menu_delete.php"
+                                              data-item-name="<?= $e($item['foodName']) ?>" onsubmit="return false;">
                                             <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= $e($item['menuItemID']) ?>">
                                             <button type="submit">Delete</button>
@@ -230,6 +231,30 @@ if ($canOrder) include __DIR__ . '/../includes/order_head.php';   // 載入 orde
     </div>
 </div>
 
+<?php if ($isAdmin): ?>
+    <dialog class="menu-delete-dialog" id="menu-delete-dialog"
+            aria-labelledby="menu-delete-title" aria-describedby="menu-delete-description">
+        <div class="menu-delete-dialog-card">
+            <div class="menu-delete-dialog-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 8v5m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"
+                          stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <p class="menu-delete-eyebrow">Please confirm</p>
+            <h2 id="menu-delete-title">Delete this menu item?</h2>
+            <p id="menu-delete-description">
+                Are you sure you want to delete <strong id="menu-delete-item-name"></strong>?
+                This action cannot be undone.
+            </p>
+            <div class="menu-delete-dialog-actions">
+                <button type="button" class="menu-delete-cancel" id="menu-delete-cancel">Keep item</button>
+                <button type="button" class="menu-delete-confirm" id="menu-delete-confirm">Yes, delete</button>
+            </div>
+        </div>
+    </dialog>
+<?php endif; ?>
+
 <script>
 const menuSearch = document.getElementById('menu-search');
 const menuCards = Array.from(document.querySelectorAll('.menu-card'));
@@ -243,6 +268,34 @@ const noResults = document.getElementById('menu-no-results');
 const menuItemCount = document.getElementById('menu-item-count');
 let availableCategoryIndexes = menuCategories.map((category, index) => index);
 let activeCategoryIndex = <?= $initialCategoryIndex ?>;
+
+const deleteDialog = document.getElementById('menu-delete-dialog');
+if (deleteDialog) {
+    const deleteItemName = document.getElementById('menu-delete-item-name');
+    const cancelDeleteButton = document.getElementById('menu-delete-cancel');
+    const confirmDeleteButton = document.getElementById('menu-delete-confirm');
+    let pendingDeleteForm = null;
+
+    document.querySelectorAll('.menu-delete-form').forEach(form => {
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            pendingDeleteForm = form;
+            deleteItemName.textContent = form.dataset.itemName || 'this menu item';
+            deleteDialog.showModal();
+            cancelDeleteButton.focus();
+        });
+    });
+
+    cancelDeleteButton.addEventListener('click', () => deleteDialog.close());
+    confirmDeleteButton.addEventListener('click', () => {
+        if (pendingDeleteForm) {
+            pendingDeleteForm.submit();
+        }
+    });
+    deleteDialog.addEventListener('close', () => {
+        pendingDeleteForm = null;
+    });
+}
 
 const siteNavbar = document.querySelector('.navbar');
 if (siteNavbar) {
