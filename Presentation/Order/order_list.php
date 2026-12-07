@@ -110,14 +110,29 @@ include __DIR__ . '/../includes/order_head.php';
 </div>
 
 <script>
-// Change status straight from the list; cancelling is irreversible, so confirm first
+// Change status straight from the list; cancelling is irreversible, so confirm first (centred dialog)
 document.querySelectorAll('.ob-status-select').forEach(sel => {
     sel.addEventListener('change', () => {
         const from = sel.dataset.current, to = sel.value, id = sel.dataset.order;
-        let msg = '';
-        if (to === 'Cancelled') msg = 'Cancel order ' + id + '? This cannot be undone.';
-        if (msg && !confirm(msg)) { sel.value = from; return; }
-        sel.form.submit();
+        if (to !== 'Cancelled') { sel.form.submit(); return; }
+
+        const box = document.createElement('div');
+        box.className = 'lo-modal';
+        box.setAttribute('role', 'alertdialog');
+        box.setAttribute('aria-modal', 'true');
+        box.innerHTML = '<div class="lo-box"><p>Cancel order ' + id + '? This cannot be undone.</p>' +
+            '<div class="lo-actions"><button type="button" class="btn btn-secondary btn-sm" data-no>Keep order</button>' +
+            '<button type="button" class="btn btn-gold btn-sm" data-yes>Cancel order</button></div></div>';
+        document.body.appendChild(box);
+
+        function close() { box.remove(); document.removeEventListener('keydown', onKey); }
+        function onKey(ev) { if (ev.key === 'Escape') { sel.value = from; close(); } }
+        box.addEventListener('click', ev => {
+            if (ev.target === box || ev.target.hasAttribute('data-no')) { sel.value = from; close(); }
+        });
+        box.querySelector('[data-yes]').addEventListener('click', () => { close(); sel.form.submit(); });
+        document.addEventListener('keydown', onKey);
+        box.querySelector('[data-no]').focus();
     });
 });
 </script>

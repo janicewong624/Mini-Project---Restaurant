@@ -1191,7 +1191,7 @@ body:not(.inner-page):not(.auth-page) .hero { margin-top: 0; padding-top: 140px;
   background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.28); animation: loPop .18s ease-out; }
 .lo-box p { margin: 0 0 20px; color: #2b2b28; font-size: 1.05rem; line-height: 1.55; }
 .lo-actions { display: flex; gap: 10px; justify-content: center; }
-.lo-actions .btn { margin: 0; min-width: 110px; }
+.lo-actions .btn { margin: 0; min-width: 110px; white-space: nowrap; padding-left: 18px; padding-right: 18px; flex: 0 0 auto; }
 @keyframes loFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes loPop { from { transform: translateY(8px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 

@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = $service->place($userID, $qty, $type, $tableNo);
         if ($result['success']) {
             order_flash_set("Order " . $result['id'] . " has been created.");
-            header("Location: order_view.php?id=" . urlencode($result['id']));
+            header("Location: order_list.php");
             exit;
         }
         $errors = $result['errors'];
