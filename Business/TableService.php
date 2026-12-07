@@ -27,8 +27,8 @@ class TableService {
 
         if ($number === '') {
             $errors[] = "Please enter a table number.";
-        } elseif (!preg_match('/^[A-Za-z0-9-]{1,10}$/', $number)) {
-            $errors[] = "Table number may only contain letters, numbers and '-' (max 10 characters).";
+        } elseif (!preg_match('/^[0-9]{1,10}$/', $number)) {
+            $errors[] = "Invalid table number, it must contain numbers only.";
         } elseif ($this->data->findByNumber($number, $excludeID) !== null) {
             $errors[] = "Table number $number already exists.";
         }

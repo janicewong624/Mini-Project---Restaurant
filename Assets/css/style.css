@@ -837,7 +837,7 @@ textarea.form-control { resize: none; height: 110px; }
 }
 .dish-body .dish-desc {
   min-height: 4.5em;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden; margin: 4px 0 0;
 }
 .dish-body .price { display: none; }
