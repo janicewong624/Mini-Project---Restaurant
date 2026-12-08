@@ -59,13 +59,16 @@ include __DIR__ . '/../includes/order_head.php';
         <div class="ob-order-body">
             <?php if ($status === 'Cancelled'): ?>
                 <div class="ob-track cancelled"><div class="ob-track-step"><span class="dot"></span><em>Cancelled</em></div></div>
-            <?php else: ?>
+            <?php else:
+                $served = ($status === 'Completed');                                  // order status Completed = food arrived
+                $paid   = ($o['paymentStatus'] ?? '') === 'Completed';                // payment status is separate
+            ?>
                 <div class="ob-track">
                     <div class="ob-track-step done"><span class="dot"></span><em>Order placed</em></div>
-                    <div class="ob-track-line <?= $status === 'Completed' ? 'done' : '' ?>"></div>
-                    <div class="ob-track-step <?= $status === 'Completed' ? 'done' : 'active' ?>"><span class="dot"></span><em>Pay at the counter</em></div>
-                    <div class="ob-track-line <?= $status === 'Completed' ? 'done' : '' ?>"></div>
-                    <div class="ob-track-step <?= $status === 'Completed' ? 'done' : '' ?>"><span class="dot"></span><em>Completed</em></div>
+                    <div class="ob-track-line <?= $served ? 'done' : '' ?>"></div>
+                    <div class="ob-track-step <?= $served ? 'done' : 'active' ?>"><span class="dot"></span><em><?= $o['orderType'] === 'Dine-in' ? 'Food served' : 'Ready for pickup' ?></em></div>
+                    <div class="ob-track-line <?= $paid ? 'done' : '' ?>"></div>
+                    <div class="ob-track-step <?= $paid ? 'done' : ($served ? 'active' : '') ?>"><span class="dot"></span><em><?= $paid ? 'Paid' : 'Pay at the counter' ?></em></div>
                 </div>
             <?php endif; ?>
 
