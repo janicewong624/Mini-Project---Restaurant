@@ -102,7 +102,7 @@ include __DIR__ . '/../includes/order_head.php';
         <?php endif; ?>
 
         <?php if ($isAdmin && $status === 'Pending'): ?>
-            <a href="../Payment/payment_add.php" class="btn btn-secondary btn-sm">Record Payment</a>
+            <a href="../Payment/payment_add.php" class="btn btn-secondary btn-sm">Process Payment</a>
             <a href="order_edit.php?id=<?= urlencode($o['orderID']) ?>&amp;back=<?= urlencode($here) ?>" class="btn btn-gold btn-sm">Edit</a>
         <?php endif; ?>
 
