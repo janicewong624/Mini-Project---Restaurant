@@ -111,7 +111,7 @@ include __DIR__ . '/../includes/order_head.php';
         <?php endif; ?>
 
         <?php if ($isAdmin && $status !== 'Completed'): ?>
-            <a href="order_delete.php?id=<?= urlencode($o['orderID']) ?>&amp;back=<?= urlencode($backUrl) ?>" class="btn btn-danger btn-sm">Delete</a>
+            <a href="#" class="btn btn-danger btn-sm js-order-delete" data-order="<?= $e($o['orderID']) ?>" data-back="<?= $e($backUrl) ?>">Delete</a>
         <?php endif; ?>
     </div>
 </div>
@@ -120,4 +120,5 @@ include __DIR__ . '/../includes/order_head.php';
 <script>setTimeout(() => location.reload(), 20000);</script>
 <?php endif; ?>
 
+<?php include __DIR__ . '/../includes/order_delete_dialog.php'; ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

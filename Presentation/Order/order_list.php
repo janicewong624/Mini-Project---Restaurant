@@ -97,7 +97,7 @@ include __DIR__ . '/../includes/order_head.php';
                         <span class="ob-btn is-disabled" title="Only Pending orders can be edited.">Edit</span>
                     <?php endif; ?>
                     <?php if ($o['orderStatus'] !== 'Completed'): ?>
-                        <a class="ob-btn ob-btn-delete" href="order_delete.php?id=<?= urlencode($o['orderID']) ?>&amp;back=<?= urlencode($here) ?>">Delete</a>
+                        <a class="ob-btn ob-btn-delete js-order-delete" href="#" data-order="<?= $e($o['orderID']) ?>" data-back="<?= $e($here) ?>">Delete</a>
                     <?php else: ?>
                         <span class="ob-btn is-disabled" title="A paid (Completed) order cannot be deleted.">Delete</span>
                     <?php endif; ?>
@@ -137,4 +137,5 @@ document.querySelectorAll('.ob-status-select').forEach(sel => {
 });
 </script>
 
+<?php include __DIR__ . '/../includes/order_delete_dialog.php'; ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
