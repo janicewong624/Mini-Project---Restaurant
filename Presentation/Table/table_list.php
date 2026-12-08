@@ -43,7 +43,7 @@ include __DIR__ . '/../includes/order_head.php';
             <td><?= (int)$t['activeOrders'] ?></td>
             <td class="actions">
                 <a class="link-edit" href="table_edit.php?id=<?= urlencode($t['tableID']) ?>">Edit</a>
-                <a class="link-delete" href="table_delete.php?id=<?= urlencode($t['tableID']) ?>">Delete</a>
+                <a class="link-delete" href="#" data-delete="<?= $e($t['tableID']) ?>" data-table="<?= $e($t['tableNumber']) ?>">Delete</a>
             </td>
         </tr>
     <?php endforeach; ?>
@@ -59,6 +59,50 @@ include __DIR__ . '/../includes/order_head.php';
         var q = input.value.trim().toLowerCase();
         rows.forEach(function (tr) {
             tr.style.display = (q === '' || tr.textContent.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+        });
+    });
+})();
+</script>
+
+<script>
+// Delete: centred confirm dialog, then POST to table_delete.php 
+(function () {
+    document.querySelectorAll('.link-delete[data-delete]').forEach(function (link) {
+        link.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var id = link.dataset.delete, no = link.dataset.table;
+
+            var box = document.createElement('div');
+            box.className = 'lo-modal';
+            box.setAttribute('role', 'alertdialog');
+            box.setAttribute('aria-modal', 'true');
+            var p = document.createElement('p');
+            p.textContent = 'Delete Table ' + no + '? This cannot be undone.';
+            var actions = document.createElement('div');
+            actions.className = 'lo-actions';
+            actions.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" data-no>Cancel</button>' +
+                '<button type="button" class="btn btn-gold btn-sm" data-yes style="background:#c0504d;">Delete</button>';
+            var inner = document.createElement('div');
+            inner.className = 'lo-box';
+            inner.appendChild(p); inner.appendChild(actions);
+            box.appendChild(inner);
+            document.body.appendChild(box);
+
+            function close() { box.remove(); document.removeEventListener('keydown', onKey); }
+            function onKey(e) { if (e.key === 'Escape') close(); }
+            box.addEventListener('click', function (e) {
+                if (e.target === box || e.target.hasAttribute('data-no')) close();
+            });
+            box.querySelector('[data-yes]').addEventListener('click', function () {
+                var f = document.createElement('form');
+                f.method = 'post'; f.action = 'table_delete.php';
+                var i = document.createElement('input');
+                i.type = 'hidden'; i.name = 'id'; i.value = id;
+                f.appendChild(i); document.body.appendChild(f);
+                f.submit();
+            });
+            document.addEventListener('keydown', onKey);
+            box.querySelector('[data-no]').focus();
         });
     });
 })();
