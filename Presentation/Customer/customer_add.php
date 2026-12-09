@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../Business/CustomerService.php';
 
 $service = new CustomerService();
 $errors = [];
-$name = customer_admin_value($_POST, 'full_name');
+$customerName = customer_admin_value($_POST, 'full_name');
 $email = customer_admin_value($_POST, 'email');
 $phone = customer_admin_value($_POST, 'phone');
 $csrfToken = customer_admin_csrf_token();
@@ -14,7 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $errors[] = 'Your session expired. Please try again.';
     } else {
         $result = $service->add(
-            $name,
+            $customerName,
             $email,
             $phone,
             customer_admin_value($_POST, 'password'),
@@ -48,7 +48,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="form-group">
             <label class="field" for="full-name">Full Name</label>
             <input class="form-control" type="text" id="full-name" name="full_name" maxlength="100"
-                   value="<?= $e($name) ?>" autocomplete="name" required>
+                   value="<?= $e($customerName) ?>" autocomplete="name" required>
         </div>
         <div class="form-group">
             <label class="field" for="email">Email Address</label>

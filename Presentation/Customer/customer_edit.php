@@ -12,7 +12,7 @@ if ($customer === null) {
     http_response_code(404);
 }
 
-$name = $isPost ? customer_admin_value($_POST, 'full_name') : ($customer['name'] ?? '');
+$customerName = $isPost ? customer_admin_value($_POST, 'full_name') : ($customer['name'] ?? '');
 $email = $isPost ? customer_admin_value($_POST, 'email') : ($customer['email'] ?? '');
 $phone = $isPost ? customer_admin_value($_POST, 'phone') : ($customer['contactNumber'] ?? '');
 $csrfToken = customer_admin_csrf_token();
@@ -21,10 +21,10 @@ if ($customer !== null && $isPost) {
     if (!customer_admin_csrf_valid()) {
         $errors[] = 'Your session expired. Please try again.';
     } else {
-        $name = customer_admin_value($_POST, 'full_name');
+        $customerName = customer_admin_value($_POST, 'full_name');
         $email = customer_admin_value($_POST, 'email');
         $phone = customer_admin_value($_POST, 'phone');
-        $result = $service->update($id, $name, $email, $phone);
+        $result = $service->update($id, $customerName, $email, $phone);
         if ($result['success']) {
             $_SESSION['customer_flash'] = 'Customer details have been updated.';
             header('Location: index.php');
@@ -58,7 +58,7 @@ include __DIR__ . '/../includes/header.php';
             <div class="form-group">
                 <label class="field" for="full-name">Full Name</label>
                 <input class="form-control" type="text" id="full-name" name="full_name" maxlength="100"
-                       value="<?= $e($name) ?>" autocomplete="name" required>
+                       value="<?= $e($customerName) ?>" autocomplete="name" required>
             </div>
             <div class="form-group">
                 <label class="field" for="email">Email Address</label>
