@@ -45,8 +45,8 @@ class MenuService {
         $removeImage = ($input['remove_image'] ?? '') === '1';
         $errors = [];
 
-        if ($foodName === '' || mb_strlen($foodName) > 100) {
-            $errors[] = 'Please enter a dish name (up to 100 characters).';
+        if (mb_strlen($foodName) < 2 || mb_strlen($foodName) > 100) {
+            $errors[] = 'Please enter a dish name between 2 and 100 characters.';
         }
         if (mb_strlen($description) > 500) {
             $errors[] = 'Description must be 500 characters or fewer.';
@@ -61,6 +61,14 @@ class MenuService {
         $existing = $id !== null ? $this->data->findById($id) : null;
         if ($id !== null && $existing === null) {
             $errors[] = 'This menu item could not be found.';
+        }
+        if (
+            $category !== ''
+            && mb_strlen($category) <= 80
+            && !in_array($category, self::CATEGORY_OPTIONS, true)
+            && ($existing === null || $category !== trim((string)($existing['category'] ?? '')))
+        ) {
+            $errors[] = 'Please choose a valid menu category.';
         }
 
         $image = (string)($existing['image'] ?? '');

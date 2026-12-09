@@ -2,7 +2,7 @@
 
 <div class="form-group">
     <label class="field" for="foodName">Menu name</label>
-    <input class="form-control" type="text" id="foodName" name="foodName" maxlength="100"
+    <input class="form-control" type="text" id="foodName" name="foodName" minlength="2" maxlength="100"
            value="<?= $e($item['foodName'] ?? '') ?>" required>
 </div>
 
