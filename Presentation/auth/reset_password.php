@@ -56,6 +56,7 @@ if (!$resetDone && !$tokenValid && $error === '') {
     <link rel="icon" type="image/png" href="../../Assets/images/favicon.png">
     <link rel="stylesheet" href="../../Assets/css/style.css">
     <link rel="stylesheet" href="../../Assets/css/auth.css">
+    <link rel="stylesheet" href="../../Assets/css/order.css">
 </head>
 <body class="auth-page">
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
@@ -73,9 +74,11 @@ if (!$resetDone && !$tokenValid && $error === '') {
         </div>
 
         <?php if ($resetDone): ?>
-            <div class="alert alert-success" role="status">
-                Your password has been reset. You can return to your previous tab to sign in.
-            </div>
+            <?php
+            $modalMsg = 'Your password has been reset. You can return to your previous tab to sign in.';
+            $GLOBALS['order_flash_kind'] = 'success';
+            include __DIR__ . '/../includes/flash_modal.php';
+            ?>
             <a class="auth-submit terms-back" href="login.php?reset=success">Back to Sign In</a>
             <script>
                 const ch = new BroadcastChannel('dinenest-auth');

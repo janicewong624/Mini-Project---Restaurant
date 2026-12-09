@@ -79,7 +79,9 @@ $pageTitle = 'Menu';
 $bodyClass = 'menu-page';
 include __DIR__ . '/../includes/header.php';
 if ($canOrder) include __DIR__ . '/../includes/order_head.php';   // 載入 order.css（數量加減、下方小計列）
-?>
+if ($isAdmin): ?>
+    <link rel="stylesheet" href="<?= $base ?>Assets/css/order.css?v=<?= @filemtime(__DIR__ . '/../../Assets/css/order.css') ?: 1 ?>">
+<?php endif; ?>
 
 <section class="menu-hero">
     <div class="menu-hero-content">
@@ -114,10 +116,15 @@ if ($canOrder) include __DIR__ . '/../includes/order_head.php';   // 載入 orde
         <?php if ($databaseError !== ''): ?>
             <div class="alert alert-error menu-alert"><?= $e($databaseError) ?></div>
         <?php endif; ?>
-        <?php if ($flash !== ''): ?>
-            <div class="alert alert-success menu-alert"><?= $e($flash) ?></div>
+        <?php if ($isAdmin): ?>
+            <?php
+            $modalMsg = $flash;
+            $GLOBALS['order_flash_kind'] = 'success';
+            include __DIR__ . '/../includes/flash_modal.php';
+            ?>
+        <?php elseif ($isCustomer): ?>
+            <?php $modalMsg = $orderFlash; include __DIR__ . '/../includes/flash_modal.php'; ?>
         <?php endif; ?>
-        <?php $modalMsg = $orderFlash; if ($isCustomer) include __DIR__ . '/../includes/flash_modal.php'; ?>
         <?php if ($adminError !== ''): ?>
             <div class="alert alert-error menu-alert"><?= $e($adminError) ?></div>
         <?php endif; ?>

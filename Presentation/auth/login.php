@@ -103,6 +103,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     <link rel="icon" type="image/png" href="../../Assets/images/favicon.png">
     <link rel="stylesheet" href="../../Assets/css/style.css">
     <link rel="stylesheet" href="../../Assets/css/auth.css">
+    <link rel="stylesheet" href="../../Assets/css/order.css">
 </head>
 <body class="auth-page">
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
@@ -119,15 +120,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             <p>Sign in to continue your dining experience.</p>
         </div>
 
-        <?php if ($loginNotice !== ''): ?>
-            <div class="alert alert-success" role="status"><?= $e($loginNotice) ?></div>
-        <?php endif; ?>
+        <?php
+        $modalMsg = '';
+        if ($error === '') {
+            if ($loginNotice !== '') {
+                $modalMsg = $loginNotice;
+            } elseif ($registered) {
+                $modalMsg = 'Your account is ready. Please sign in.';
+            } elseif (($_GET['reset'] ?? '') === 'success') {
+                $modalMsg = 'Your password has been reset. Please sign in.';
+            }
+        }
+        $GLOBALS['order_flash_kind'] = 'success';
+        include __DIR__ . '/../includes/flash_modal.php';
+        ?>
         <?php if ($error !== ''): ?>
             <div class="alert alert-error" role="alert"><?= $e($error) ?></div>
-        <?php elseif ($registered): ?>
-            <div class="alert alert-success" role="status">Your account is ready. Please sign in.</div>
-        <?php elseif (($_GET['reset'] ?? '') === 'success'): ?>
-            <div class="alert alert-success" role="status">Your password has been reset. Please sign in.</div>
         <?php endif; ?>
 
         <form action="" method="post" id="login-form" novalidate>

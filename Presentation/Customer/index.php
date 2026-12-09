@@ -12,13 +12,16 @@ $bodyClass = 'feedback-page list-page';
 $navActive = 'customers';
 include __DIR__ . '/../includes/header.php';
 ?>
+<link rel="stylesheet" href="<?= $base ?>Assets/css/order.css?v=<?= @filemtime(__DIR__ . '/../../Assets/css/order.css') ?: 1 ?>">
 
 <h1 class="page-title">Customer Management</h1>
 <p class="page-sub">View and manage registered customer accounts.</p>
 
-<?php if ($flash !== ''): ?>
-    <div class="alert alert-success"><?= $e($flash) ?></div>
-<?php endif; ?>
+<?php
+$modalMsg = $flash;
+$GLOBALS['order_flash_kind'] = 'success';
+include __DIR__ . '/../includes/flash_modal.php';
+?>
 
 <p style="margin-bottom:14px;"><a href="customer_add.php" class="btn btn-gold btn-sm">+ Add Customer</a></p>
 

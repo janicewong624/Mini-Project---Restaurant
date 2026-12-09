@@ -48,12 +48,17 @@ $pageTitle = 'My Profile';
 $bodyClass = 'feedback-page';
 include __DIR__ . '/../includes/header.php';
 ?>
+<link rel="stylesheet" href="<?= $base ?>Assets/css/order.css?v=<?= @filemtime(__DIR__ . '/../../Assets/css/order.css') ?: 1 ?>">
 <h1 class="page-title">My Profile</h1>
 <p class="page-sub">Update your name, phone and password. Email cannot be changed.</p>
 
 <div class="panel">
     <?php foreach ($errors as $err): ?><div class="alert alert-error"><?= $e($err) ?></div><?php endforeach; ?>
-    <?php if ($ok): ?><div class="alert alert-success"><?= $e($ok) ?></div><?php endif; ?>
+    <?php
+    $modalMsg = $ok;
+    $GLOBALS['order_flash_kind'] = 'success';
+    include __DIR__ . '/../includes/flash_modal.php';
+    ?>
 
     <form method="post">
         <input type="hidden" name="csrf" value="<?= $e($_SESSION['profile_csrf']) ?>">

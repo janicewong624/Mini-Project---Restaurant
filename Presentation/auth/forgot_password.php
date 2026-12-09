@@ -38,6 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     <link rel="icon" type="image/png" href="../../Assets/images/favicon.png">
     <link rel="stylesheet" href="../../Assets/css/style.css">
     <link rel="stylesheet" href="../../Assets/css/auth.css">
+    <link rel="stylesheet" href="../../Assets/css/order.css">
 </head>
 <body class="auth-page">
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
@@ -56,11 +57,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         <?php if ($error !== ''): ?>
             <div class="alert alert-error" role="alert"><?= $e($error) ?></div>
-        <?php elseif ($sent): ?>
-            <div class="alert alert-success" role="status">
-                If an account uses that email, a password reset link has been sent. The link expires in one hour.
-            </div>
         <?php endif; ?>
+        <?php
+        $modalMsg = $error === '' && $sent
+            ? 'If an account uses that email, a password reset link has been sent. The link expires in one hour.'
+            : '';
+        $GLOBALS['order_flash_kind'] = 'success';
+        include __DIR__ . '/../includes/flash_modal.php';
+        ?>
 
         <form action="forgot_password.php" method="post">
             <input type="hidden" name="csrf_token" value="<?= $e($_SESSION['auth_csrf']) ?>">
