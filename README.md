@@ -1,6 +1,8 @@
 # DineNest Restaurant
 Restaurant Ordering and Management System
 
+Github: https://github.com/janicewong624/Mini-Project---Restaurant
+
 ## 1. Project Information
 
 - **Project Name:** Restaurant Ordering and Management System
