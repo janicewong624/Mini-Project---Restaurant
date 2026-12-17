@@ -97,21 +97,14 @@ include __DIR__ . '/../includes/order_head.php';
     <div class="ob-actions">
         <a href="<?= $e($backUrl) ?>" class="btn btn-secondary btn-sm">Back</a>
 
-        <?php if ($o['paymentStatus'] === 'Completed'): ?>
-            <a href="../Receipt/receipt_view.php?id=<?= urlencode($o['paymentID']) ?>" class="btn btn-secondary btn-sm">View Receipt</a>
-        <?php endif; ?>
+        <?php if (!$isAdmin): // customer side only; admin only gets Back ?>
+            <?php if ($o['paymentStatus'] === 'Completed'): ?>
+                <a href="../Receipt/receipt_view.php?id=<?= urlencode($o['paymentID']) ?>" class="btn btn-secondary btn-sm">View Receipt</a>
+            <?php endif; ?>
 
-        <?php if ($isAdmin && $status === 'Pending'): ?>
-            <a href="../Payment/payment_add.php" class="btn btn-secondary btn-sm">Process Payment</a>
-            <a href="order_edit.php?id=<?= urlencode($o['orderID']) ?>&amp;back=<?= urlencode($here) ?>" class="btn btn-gold btn-sm">Edit</a>
-        <?php endif; ?>
-
-        <?php if ($status === 'Pending'): ?>
-            <a href="order_cancel.php?id=<?= urlencode($o['orderID']) ?>&amp;back=<?= urlencode($here) ?>" class="btn btn-danger btn-sm">Cancel Order</a>
-        <?php endif; ?>
-
-        <?php if ($isAdmin && $status !== 'Completed'): ?>
-            <a href="#" class="btn btn-danger btn-sm js-order-delete" data-order="<?= $e($o['orderID']) ?>" data-back="<?= $e($backUrl) ?>">Delete</a>
+            <?php if ($status === 'Pending'): ?>
+                <a href="order_cancel.php?id=<?= urlencode($o['orderID']) ?>&amp;back=<?= urlencode($here) ?>" class="btn btn-danger btn-sm">Cancel Order</a>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>
