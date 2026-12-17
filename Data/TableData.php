@@ -10,9 +10,7 @@ class TableData {
 
     public function findAll(): array {
         return $this->pdo->query(
-            "SELECT t.tableID, t.tableNumber, t.seatingCapacity, t.tableStatus,
-                    (SELECT COUNT(*) FROM orders o
-                      WHERE o.tableID = t.tableID AND o.orderStatus = 'Pending') AS activeOrders
+            "SELECT t.tableID, t.tableNumber, t.seatingCapacity, t.tableStatus
              FROM restaurant_table t
              ORDER BY CAST(t.tableNumber AS UNSIGNED), t.tableNumber"
         )->fetchAll();

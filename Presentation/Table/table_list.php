@@ -27,12 +27,12 @@ include __DIR__ . '/../includes/order_head.php';
 <table class="table-clean">
     <thead>
         <tr>
-            <th>ID</th><th>Table No.</th><th>Seats</th><th>Status</th><th>Active Orders</th><th>Action</th>
+            <th>ID</th><th>Table No.</th><th>Seats</th><th>Status</th><th>Action</th>
         </tr>
     </thead>
     <tbody>
     <?php if (!$tables): ?>
-        <tr><td colspan="6">No tables yet.</td></tr>
+        <tr><td colspan="5">No tables yet.</td></tr>
     <?php endif; ?>
     <?php foreach ($tables as $t): ?>
         <tr>
@@ -40,7 +40,6 @@ include __DIR__ . '/../includes/order_head.php';
             <td><strong><?= $e($t['tableNumber']) ?></strong></td>
             <td><?= (int)$t['seatingCapacity'] ?></td>
             <td><span class="badge badge-<?= strtolower($e($t['tableStatus'])) ?>"><?= $e($t['tableStatus']) ?></span></td>
-            <td><?= (int)$t['activeOrders'] ?></td>
             <td class="actions">
                 <a class="link-edit" href="table_edit.php?id=<?= urlencode($t['tableID']) ?>">Edit</a>
                 <a class="link-delete" href="#" data-delete="<?= $e($t['tableID']) ?>" data-table="<?= $e($t['tableNumber']) ?>">Delete</a>
